@@ -1,52 +1,27 @@
-/* Map container that fills its parent (main content area) */
 .map-container {
+  width: 100%;
+  height: 100vh;
   position: relative;
-  width: 100%;
-  height: 100%;
-  min-height: 0; /* important when inside flex containers */
-  overflow: hidden;
-  background: transparent;
 }
 
-/* Ensure deck.gl canvas & overlays expand fully */
-.map-container > .deckgl-wrapper,
-.map-container canvas,
-.map-container .deckgl-overlay {
-  width: 100% !important;
-  height: 100% !important;
-  display: block;
+.marker {
+  width: 12px;
+  height: 12px;
+  background-color: orange;
+  border-radius: 50%;
+  border: 2px solid white;
+  cursor: pointer;
 }
 
-/* If you're using react-map-gl StaticMap/Map component */
-.mapbox-map {
-  position: absolute;
-  inset: 0; /* top:0; right:0; bottom:0; left:0; */
-  width: 100%;
-  height: 100%;
-}
-
-/* Hover popup style (used by your hoverInfo) */
 .hover-popup {
   position: absolute;
-  pointer-events: none;
-  transform: translate(8px, -8px);
-  background: rgba(10, 10, 10, 0.85);
+  left: 50px;
+  top: 20px;
+  background: rgba(0,0,0,0.8);
   color: #fff;
-  padding: 6px 8px;
-  border-radius: 6px;
+  padding: 6px 10px;
+  border-radius: 5px;
+  pointer-events: none;
+  z-index: 100;
   font-size: 12px;
-  z-index: 60;
-  box-shadow: 0 2px 8px rgba(0,0,0,0.5);
-  max-width: 260px;
-  line-height: 1.25;
-}
-
-/* Small fix to avoid black background filling the map with CSS */
-.map-canvas-bg-fix {
-  background: transparent !important;
-}
-
-/* Responsive tweaks */
-@media (max-width: 900px) {
-  .hover-popup { font-size: 11px; max-width: 200px; }
 }
