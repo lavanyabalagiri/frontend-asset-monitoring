@@ -1,0 +1,26 @@
+.right-panel {
+  position: absolute;
+  right: 0;
+  top: 0;
+  height: 100%;
+  width: 300px;
+  background: rgba(28, 28, 30, 0.95);
+  border-left: 1px solid #333;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  padding: 12px 10px;
+  color: #f0f0f0;
+  z-index: 10;
+}
+
+.right-panel::-webkit-scrollbar {
+  width: 6px;
+}
+.right-panel::-webkit-scrollbar-thumb {
+  background: #555;
+  border-radius: 4px;
+}
+.right-panel::-webkit-scrollbar-thumb:hover {
+  background: #777;
+}

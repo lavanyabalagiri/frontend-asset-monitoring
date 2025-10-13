@@ -1,0 +1,42 @@
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 16px;
+  background: #1a1a1a;
+  border-bottom: 1px solid #333;
+  color: #eee;
+}
+
+.toggle-section button {
+  background: #2b2b2b;
+  border: none;
+  padding: 6px 12px;
+  margin-right: 6px;
+  color: #aaa;
+  border-radius: 6px;
+}
+
+.toggle-section .active {
+  background: #ffcc00;
+  color: #000;
+}
+
+.stats {
+  display: flex;
+  gap: 20px;
+}
+
+.filters {
+  display: flex;
+  gap: 10px;
+}
+
+.filters input,
+.filters select {
+  background: #2b2b2b;
+  color: #fff;
+  border: none;
+  padding: 6px 10px;
+  border-radius: 6px;
+}

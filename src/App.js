@@ -1,11 +1,20 @@
-// import logo from './logo.svg';
 import './App.css';
+import Sidebar from './components/SideBar/SideBar';
+import TopBar from './components/TopBar/TopBar';
+import RightPanel from './components/RightPanel/RightPanel';
+import MapComponent from './components/MapComponent/MapComponent';
 
-import MapComponent from './MapComponent';
 function App() {
   return (
-    <div style={{ width: '100vw', height: '100vh' }}>
-      <MapComponent/>
+    <div className="app-container">
+      <Sidebar />
+      <div className="main-content">
+        <TopBar />
+        <div className="map-section">
+          <MapComponent />
+          <RightPanel />
+        </div>
+      </div>
     </div>
   );
 }
