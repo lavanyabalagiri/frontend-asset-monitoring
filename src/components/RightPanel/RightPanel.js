@@ -22,17 +22,19 @@ function RightPanel({ breakdownData }) {
 
   return (
     <div className="right-panel">
-      {breakdownData.map((category, index) => (
-        <BreakdownCard
-          key={index}
-          title={toPascalCase(category.title)}
-          items={category.items.map(item => ({
-            name: item.name,
-            done: item.done,
-            total: item.total
-          }))}
-        />
-      ))}
+      <div className="right-panel-content">
+        {breakdownData.map((category, index) => (
+          <BreakdownCard
+            key={index}
+            title={toPascalCase(category.title)}
+            items={category.items.map(item => ({
+              name: item.name,
+              done: item.done,
+              total: item.total
+            }))}
+          />
+        ))}
+      </div>
     </div>
   );
 }
