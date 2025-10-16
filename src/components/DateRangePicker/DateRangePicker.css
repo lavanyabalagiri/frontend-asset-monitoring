@@ -1,0 +1,105 @@
+/* Input / button */
+.date-range-picker-input {
+  padding: 8px 36px 8px 12px; /* extra right padding for clear icon */
+  border-radius: 6px;
+  border: 1px solid #444;
+  font-size: 14px;
+  min-width: 200px;
+  height: 36px; /* fixed height so it doesn't jump */
+  line-height: 20px;
+  text-align: left;
+  background-color: #1e1e1e;
+  color: #e0e0e0;
+  cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-start;
+}
+
+/* ensure placeholder "DATE" is uppercase and visible */
+.date-range-picker-input::placeholder {
+  text-transform: uppercase;
+  color: #cfcfcf;
+}
+
+/* Hover/focus */
+.date-range-picker-input:hover {
+  border-color: #777;
+  background-color: #252525;
+}
+.date-range-picker-input:focus {
+  outline: none;
+  border-color: #007bff;
+}
+
+/* ---- Calendar popup dark styling ---- */
+.custom-calendar {
+  background-color: #1e1e1e !important;
+  border: 1px solid #444 !important;
+  color: #e0e0e0 !important;
+}
+
+/* month / year header: make visible (white) */
+.react-datepicker__current-month,
+.react-datepicker__navigation,
+.react-datepicker__navigation--previous,
+.react-datepicker__navigation--next,
+.react-datepicker__year-dropdown,
+.react-datepicker__header {
+  color: #ffffff !important;
+  background-color: #2a2a2a !important;
+  border: 0 !important;
+}
+
+/* Day names and days */
+.react-datepicker__day-name,
+.react-datepicker__day {
+  color: #d0d0d0 !important;
+}
+.react-datepicker__day:hover {
+  background-color: #333 !important;
+}
+
+/* Selected day highlight */
+.react-datepicker__day--selected,
+.react-datepicker__day--keyboard-selected {
+  background-color: #007bff !important;
+  color: #fff !important;
+}
+
+/* ---- Clear (X) button alignment fixes ---- */
+/* The button wrapper */
+.react-datepicker__close-button {
+  position: absolute;
+  right: 8px;
+  top: 6px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  z-index: 3;
+}
+
+/* The X icon inside the close button */
+.react-datepicker__close-icon {
+  width: 14px;
+  height: 14px;
+  display: inline-block;
+  /* invert for dark background; if svg, this may not apply but keeps it safe */
+  filter: invert(1);
+  opacity: 0.95;
+}
+
+/* ensure the input has enough right padding to avoid overlap */
+.react-datepicker-wrapper,
+.react-datepicker__input-container {
+  display: inline-block;
+}
+
+/* If any overlapping persists, push content left slightly (defensive) */
+.date-range-picker-input {
+  padding-right: 40px;
+}
