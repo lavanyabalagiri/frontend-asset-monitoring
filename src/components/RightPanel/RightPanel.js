@@ -2,25 +2,37 @@ import React from 'react';
 import './RightPanel.css';
 import BreakdownCard from '../BreakdownCard/BreakdownCard';
 
-function RightPanel() {
+function toPascalCase(str) {
+  if (!str) return '';
+  return str
+    .toLowerCase()
+    .split('_')
+    .map(word => word.charAt(0).toUpperCase() + word.slice(1))
+    .join(' ');
+}
+
+function RightPanel({ breakdownData }) {
+  if (!breakdownData || breakdownData.length === 0) {
+    return (
+      <div className="right-panel">
+        <p style={{ color: '#999', textAlign: 'center' }}>No breakdown data available</p>
+      </div>
+    );
+  }
+
   return (
     <div className="right-panel">
-      <BreakdownCard
-        title="Electrical Breakdown"
-        items={[
-          { name: 'DB Box', done: 5, total: 35 },
-          { name: 'ECB (SOS)', done: 21, total: 84 }
-        ]}
-      />
-      <BreakdownCard
-        title="Maintenance Breakdown"
-        items={[
-          { name: 'Hectometer Stone', done: 12, total: 305 },
-          { name: 'Kilometer Stone', done: 19, total: 141 },
-          { name: 'Signboard Caution Board', done: 43, total: 210 },
-          { name: 'Signboard Gantry Board', done: 2, total: 21 }
-        ]}
-      />
+      {breakdownData.map((category, index) => (
+        <BreakdownCard
+          key={index}
+          title={toPascalCase(category.title)}
+          items={category.items.map(item => ({
+            name: item.name,
+            done: item.done,
+            total: item.total
+          }))}
+        />
+      ))}
     </div>
   );
 }

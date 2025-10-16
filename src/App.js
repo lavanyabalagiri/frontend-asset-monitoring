@@ -4,19 +4,10 @@ import TopBar from './components/TopBar/TopBar';
 import RightPanel from './components/RightPanel/RightPanel';
 import MapComponent from './components/MapComponent/MapComponent';
 import { useState } from 'react';
-import { useAnomalyData } from './hooks/useAnomalyData'; // make sure path is correct
+import { useAnomalyData } from './hooks/useAnomalyData';
 
 function App() {
-  // Define filters state
   const [filters, setFilters] = useState({});
-    // fromDate: null,
-    // toDate: null,
-    // asset: null,
-    // chainageFrom: null,
-    // chainageTo: null,
-  // });
-
-  // Call hook inside component
   const { breakdownData, mapPoints, loading } = useAnomalyData(filters);
 
   return (
@@ -26,7 +17,7 @@ function App() {
         <TopBar />
         <div className="map-section">
           <MapComponent mapPoints={mapPoints} />
-          <RightPanel />
+          <RightPanel breakdownData={breakdownData} />
         </div>
       </div>
     </div>

@@ -5,6 +5,12 @@
   padding: 12px 14px;
   margin-bottom: 14px;
   box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.breakdown-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 3px 6px rgba(0, 0, 0, 0.5);
 }
 
 .breakdown-card h4 {
@@ -15,6 +21,7 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
+  text-transform: capitalize;
 }
 
 .bar-row {
@@ -23,6 +30,11 @@
   justify-content: space-between;
   margin-bottom: 8px;
   font-size: 12px;
+  color: #ddd;
+}
+
+.bar-row:last-child {
+  margin-bottom: 0;
 }
 
 .bar {
@@ -37,4 +49,20 @@
 .progress {
   height: 100%;
   background: linear-gradient(90deg, #ffcc00, #ffaa00);
+  transition: width 0.4s ease;
+}
+
+.item-name {
+  flex: 0.8;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.item-values {
+  flex: 0.3;
+  text-align: right;
+  color: #ffcc00;
+  font-weight: 600;
+  min-width: 50px;
 }
