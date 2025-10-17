@@ -1,27 +1,49 @@
 .map-container {
-  width: 100%;
-  height: 100vh;
   position: relative;
+  width: 100%;
+  height: 100%;
 }
 
-.marker {
-  width: 12px;
-  height: 12px;
-  background-color: orange;
-  border-radius: 50%;
-  border: 2px solid white;
-  cursor: pointer;
+.mapbox-map {
+  width: 100%;
+  height: 100%;
 }
 
-.hover-popup {
+.map-loader {
   position: absolute;
-  left: 50px;
-  top: 20px;
-  background: rgba(0,0,0,0.8);
+  z-index: 10;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background: rgba(0, 0, 0, 0.7);
+  padding: 10px 20px;
   color: #fff;
-  padding: 6px 10px;
   border-radius: 5px;
-  pointer-events: none;
-  z-index: 100;
-  font-size: 12px;
+  font-weight: bold;
+}
+
+.map-tooltip {
+  max-width: 380px;
+  color: #201d1d;
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.tooltip-image-container {
+  width: 100%;
+  text-align: center;
+  margin-bottom: 8px;
+}
+
+.tooltip-image {
+  width: 100%;
+  max-height: 250px;
+  border-radius: 5px;
+  object-fit: cover;
+  display: block;
+  cursor: zoom-in;
+}
+
+.tooltip-data div {
+  margin-bottom: 4px;
 }

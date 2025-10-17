@@ -5,13 +5,11 @@ export const useDataFetcher = (filters, dataType) => {
   const [mapPoints, setMapPoints] = useState([]);
   const [loading, setLoading] = useState(false);
 
-  // Choose API base URL depending on active tab
   const baseUrl =
     dataType === 'asset'
       ? 'https://nodeqa.seekright.com/master'
       : 'https://nodeqa.seekright.com/anomaly';
 
-  // Typical India coordinate range — used to filter invalid data
   const INDIA_BOUNDS = {
     latMin: 6,
     latMax: 38,
@@ -19,7 +17,8 @@ export const useDataFetcher = (filters, dataType) => {
     lngMax: 98,
   };
 
-  // Build filter query params
+  const S3_URL = 'https://tlviz.s3.ap-south-1.amazonaws.com/SeekRight/';
+
   const buildQuery = useCallback(() => {
     const params = new URLSearchParams();
     if (filters.fromDate) params.append('from_date', filters.fromDate);
@@ -48,20 +47,13 @@ export const useDataFetcher = (filters, dataType) => {
 
         // ----- Breakdown -----
         const records = summaryData?.responseData?.[0]?.records || [];
-
         const formattedBreakdown = records.map((record) => ({
           title: record.asset_type_name?.replace(/_/g, ' '),
-          items: record.assets.map((asset) => {
-            let done = asset.value || null;
-            let total = asset.asset_count || null;
-            if (done === 0) done = null;
-            if (total === 0) total = null;
-            return {
-              name: asset.asset_name.replaceAll('_', ' '),
-              done,
-              total,
-            };
-          }),
+          items: record.assets.map((asset) => ({
+            name: asset.asset_name?.replaceAll('_', ' '),
+            done: asset.value || null,
+            total: asset.asset_count || null,
+          })),
         }));
 
         // ----- Map Points -----
@@ -74,14 +66,12 @@ export const useDataFetcher = (filters, dataType) => {
 
             if (isNaN(lat) || isNaN(lng)) return null;
 
-            // Auto-swap if they seem reversed (lng looks like a latitude)
             if (lat > 90 || lat < -90) {
               const temp = lat;
               lat = lng;
               lng = temp;
             }
 
-            // Skip out-of-bound coordinates (ex: Egypt)
             if (
               lat < INDIA_BOUNDS.latMin ||
               lat > INDIA_BOUNDS.latMax ||
@@ -91,11 +81,35 @@ export const useDataFetcher = (filters, dataType) => {
               return null;
             }
 
+            // Determine image URL
+            let imageUrl = '';
+            if (r.frame_test) imageUrl = S3_URL + r.frame_test;
+            else if (r.image_path) imageUrl = S3_URL + r.image_path;
+
             return {
               lat,
               lng,
-              asset: r.asset_name?.replaceAll('_', ' '),
-              id: r.anomaly_id || r.asset_id,
+              asset: r.asset_name?.replaceAll('_', ' ') || 'N/A',
+              id: r.anomaly_id || r.asset_id || r.row_id,
+              status: r.status,
+              category_id: r.category_id,
+              chainage: r.chainage,
+              lhs_rhs: r.lhs_rhs,
+              remark: r.remark,
+              // algorithm: r.algorithm,
+              video_date: r.video_date,
+              direction: r.direction,
+              master_id: r.master_id,
+              video_url: r.video_url,
+              frame_master: r.frame_master,
+              frame_test: r.frame_test,
+              road: r.road,
+              size: r.size,
+              comment: r.comment,
+              type_class: r.type_class,
+              equipment_id: r.equipment_id,
+              complete_image_name: r.complete_image_name,
+              image_url: imageUrl, // for tooltip
             };
           })
           .filter(Boolean);

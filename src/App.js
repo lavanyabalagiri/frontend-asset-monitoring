@@ -6,12 +6,14 @@ import RightPanel from './components/RightPanel/RightPanel';
 import MapComponent from './components/MapComponent/MapComponent';
 import { useState } from 'react';
 import { useDataFetcher } from './hooks/useDataFetcher';
+import { log } from '@luma.gl/core';
 
 function App() {
   const [filters, setFilters] = useState({});
   const [activeMenu, setActiveMenu] = useState('tracking');
 
   const { breakdownData, mapPoints, loading } = useDataFetcher(filters, activeMenu);
+console.log(mapPoints);
 
   return (
     <div className="app-container">

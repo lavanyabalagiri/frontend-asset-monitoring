@@ -1,11 +1,12 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useRef } from "react";
 import mapboxgl from "mapbox-gl";
+import "mapbox-gl/dist/mapbox-gl.css";
 import "./MapComponent.css";
 
 const MAPBOX_TOKEN =
   "pk.eyJ1IjoicmF2aXRhYWRpMiIsImEiOiJjbTY4emdwZHcwNjVvMmpzZTE5MmY4cmZ6In0.foHg5a0_rCynxXDq0xJG-g";
 
-export default function MapComponent({ mapPoints }) {
+export default function MapComponent({ mapPoints, loading }) {
   const mapContainer = useRef(null);
   const mapRef = useRef(null);
 
@@ -14,10 +15,19 @@ export default function MapComponent({ mapPoints }) {
 
     mapboxgl.accessToken = MAPBOX_TOKEN;
 
+    if (mapRef.current) {
+      try {
+        mapRef.current.remove();
+      } catch (err) {
+        console.warn("Map already removed:", err.message);
+      }
+      mapRef.current = null;
+    }
+
     const map = new mapboxgl.Map({
       container: mapContainer.current,
       style: "mapbox://styles/mapbox/dark-v11",
-      center: [mapPoints[0]?.lng || 74, mapPoints[0]?.lat || 26], // fallback center
+      center: [mapPoints[0]?.lng || 78, mapPoints[0]?.lat || 22],
       zoom: 6,
       pitchWithRotate: false,
       dragRotate: false,
@@ -31,13 +41,12 @@ export default function MapComponent({ mapPoints }) {
     map.on("load", () => {
       if (!mapPoints || mapPoints.length === 0) return;
 
-      // Add points as a GeoJSON source
       const geojson = {
         type: "FeatureCollection",
         features: mapPoints.map((p) => ({
           type: "Feature",
           geometry: { type: "Point", coordinates: [p.lng, p.lat] },
-          properties: { asset: p.asset, anomaly_id: p.anomaly_id },
+          properties: { ...p },
         })),
       };
 
@@ -48,42 +57,96 @@ export default function MapComponent({ mapPoints }) {
         type: "circle",
         source: "assets",
         paint: {
-          "circle-radius": 5,
+          "circle-radius": 6,
           "circle-color": "grey",
           "circle-stroke-width": 0.5,
-          "circle-stroke-color": "white",
+          "circle-stroke-color": "#fff",
         },
       });
 
-      // Hover popup
-      const popup = new mapboxgl.Popup({ closeButton: false, closeOnClick: false });
-
-      map.on("mouseenter", "asset-points", (e) => {
-        map.getCanvas().style.cursor = "pointer";
-        const { coordinates } = e.features[0].geometry;
-        const { asset, anomaly_id } = e.features[0].properties;
-
-        popup
-          .setLngLat(coordinates)
-          .setHTML(`<b>${asset}</b><br/>Anomaly ID: ${anomaly_id}`)
-          .addTo(map);
+      const popup = new mapboxgl.Popup({
+        closeButton: true,
+        closeOnClick: true,
+        maxWidth: "400px",
       });
 
+      map.on("click", "asset-points", (e) => {
+        const feature = e.features[0];
+        const props = feature.properties;
+
+        // let imageUrl = null;
+        // if (props.frame_test) {
+        //   imageUrl = `https://tlviz.s3.ap-south-1.amazonaws.com/SeekRight/${props.frame_test}`;
+        // } else if (props.image_path) {
+        //   imageUrl = `https://tlviz.s3.ap-south-1.amazonaws.com/SeekRight/${props.image_path}`;
+        // }
+  const imageUrl = props.image_url || null; // <-- use this for all cases
+
+        let html = `<div class="map-tooltip">`;
+
+        // Image on top
+        if (imageUrl) {
+          html += `
+            <div class="tooltip-image-container">
+              <img src="${imageUrl}" alt="asset" class="tooltip-image" />
+            </div>
+          `;
+        }
+
+        // Data below image
+        html += `<div class="tooltip-data">`;
+        for (let key in props) {
+          if (!["lat", "lng", "geometry", "frame_test", "image_path"].includes(key) && props[key] != null) {
+            html += `<div><b>${key.replace(/_/g, " ")}:</b> ${props[key]}</div>`;
+          }
+        }
+        html += `</div></div>`;
+
+        popup.setLngLat(feature.geometry.coordinates).setHTML(html).addTo(map);
+
+        // Zoom functionality for image
+        const img = document.querySelector(".tooltip-image");
+        if (img) {
+          let scale = 1;
+          img.style.cursor = "zoom-in";
+          img.onclick = () => {
+            scale = scale === 1 ? 2 : 1; // toggle zoom
+            img.style.transform = `scale(${scale})`;
+            img.style.transition = "transform 0.3s ease";
+            img.style.cursor = scale === 1 ? "zoom-in" : "zoom-out";
+          };
+        }
+      });
+
+      map.on("mouseenter", "asset-points", () => {
+        map.getCanvas().style.cursor = "pointer";
+      });
       map.on("mouseleave", "asset-points", () => {
         map.getCanvas().style.cursor = "";
-        popup.remove();
       });
 
-      // Fit bounds to all points
       const bounds = new mapboxgl.LngLatBounds();
       geojson.features.forEach((f) => bounds.extend(f.geometry.coordinates));
-      map.fitBounds(bounds, { padding: 60, duration: 1500 });
+      map.fitBounds(bounds, { padding: 60, duration: 1200 });
     });
 
     mapRef.current = map;
 
-    return () => map.remove();
+    return () => {
+      if (mapRef.current) {
+        try {
+          mapRef.current.remove();
+        } catch (err) {
+          console.warn("Map already removed:", err.message);
+        }
+      }
+    };
   }, [mapPoints]);
 
-  return <div ref={mapContainer} className="map-container"></div>;
+  return (
+    <div className="map-container">
+      {loading && <div className="map-loader">Loading Map Data...</div>}
+      <div ref={mapContainer} className="mapbox-map" />
+    </div>
+  );
 }
