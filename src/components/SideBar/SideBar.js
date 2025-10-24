@@ -1,4 +1,3 @@
-// src/components/SideBar/SideBar.js
 import React from 'react';
 import './SideBar.css';
 import { Home, Layers, BarChart2, FileText, ClipboardList } from 'lucide-react';

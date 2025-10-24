@@ -1,4 +1,3 @@
-// src/components/DateRangePicker/DateRangePicker.js
 import React, { useState, forwardRef, memo } from 'react';
 import ReactDatePicker from 'react-datepicker';
 import 'react-datepicker/dist/react-datepicker.css';

@@ -6,7 +6,7 @@ import RightPanel from './components/RightPanel/RightPanel';
 import MapComponent from './components/MapComponent/MapComponent';
 import { useState } from 'react';
 import { useDataFetcher } from './hooks/useDataFetcher';
-import { log } from '@luma.gl/core';
+// import { log } from '@luma.gl/core';
 
 function App() {
   const [filters, setFilters] = useState({});
