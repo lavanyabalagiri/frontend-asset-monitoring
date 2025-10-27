@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback } from "react";
 
 export const useDataFetcher = (filters, dataType) => {
   const [breakdownData, setBreakdownData] = useState([]);
@@ -6,9 +6,9 @@ export const useDataFetcher = (filters, dataType) => {
   const [loading, setLoading] = useState(false);
 
   const baseUrl =
-    dataType === 'asset'
-      ? 'https://nodeqa.seekright.com/master'
-      : 'https://nodeqa.seekright.com/anomaly';
+    dataType === "asset"
+      ? "https://nodeqa.seekright.com/master"
+      : "https://nodeqa.seekright.com/anomaly";
 
   const INDIA_BOUNDS = {
     latMin: 6,
@@ -17,15 +17,15 @@ export const useDataFetcher = (filters, dataType) => {
     lngMax: 98,
   };
 
-  const S3_URL = 'https://tlviz.s3.ap-south-1.amazonaws.com/SeekRight/';
+  const S3_URL = "https://tlviz.s3.ap-south-1.amazonaws.com/SeekRight/";
 
   const buildQuery = useCallback(() => {
     const params = new URLSearchParams();
-    if (filters.fromDate) params.append('from_date', filters.fromDate);
-    if (filters.toDate) params.append('to_date', filters.toDate);
-    if (filters.asset) params.append('asset_id', filters.asset);
-    if (filters.chainageFrom) params.append('chainage_from', filters.chainageFrom);
-    if (filters.chainageTo) params.append('chainage_to', filters.chainageTo);
+    if (filters.fromDate) params.append("from_date", filters.fromDate);
+    if (filters.toDate) params.append("to_date", filters.toDate);
+    if (filters.asset) params.append("asset_ids", filters.asset); // ✅ multiple asset IDs (comma-separated)
+    if (filters.chainageFrom) params.append("minChainageValue", filters.chainageFrom);
+    if (filters.chainageTo) params.append("maxChainageValue", filters.chainageTo);
     return params.toString();
   }, [filters]);
 
@@ -34,8 +34,8 @@ export const useDataFetcher = (filters, dataType) => {
       setLoading(true);
       try {
         const query = buildQuery();
-        const summaryUrl = `${baseUrl}/summary${query ? '?' + query : ''}`;
-        const detailsUrl = `${baseUrl}/details${query ? '?' + query : ''}`;
+        const summaryUrl = `${baseUrl}/summary${query ? "?" + query : ""}`;
+        const detailsUrl = `${baseUrl}/details${query ? "?" + query : ""}`;
 
         const [summaryRes, detailsRes] = await Promise.all([
           fetch(summaryUrl),
@@ -45,18 +45,16 @@ export const useDataFetcher = (filters, dataType) => {
         const summaryData = await summaryRes.json();
         const detailsData = await detailsRes.json();
 
-        // ----- Breakdown -----
         const records = summaryData?.responseData?.[0]?.records || [];
         const formattedBreakdown = records.map((record) => ({
-          title: record.asset_type_name?.replace(/_/g, ' '),
+          title: record.asset_type_name?.replace(/_/g, " "),
           items: record.assets.map((asset) => ({
-            name: asset.asset_name?.replaceAll('_', ' '),
+            name: asset.asset_name?.replaceAll("_", " "),
             done: asset.value || null,
             total: asset.asset_count || null,
           })),
         }));
 
-        // ----- Map Points -----
         const rawPoints = detailsData?.responseData?.[0]?.records || [];
 
         const points = rawPoints
@@ -65,38 +63,30 @@ export const useDataFetcher = (filters, dataType) => {
             let lng = parseFloat(r.longitude);
 
             if (isNaN(lat) || isNaN(lng)) return null;
-
-            if (lat > 90 || lat < -90) {
-              const temp = lat;
-              lat = lng;
-              lng = temp;
-            }
+            if (lat > 90 || lat < -90) [lat, lng] = [lng, lat];
 
             if (
               lat < INDIA_BOUNDS.latMin ||
               lat > INDIA_BOUNDS.latMax ||
               lng < INDIA_BOUNDS.lngMin ||
               lng > INDIA_BOUNDS.lngMax
-            ) {
+            )
               return null;
-            }
 
-            // Determine image URL
-            let imageUrl = '';
+            let imageUrl = "";
             if (r.frame_test) imageUrl = S3_URL + r.frame_test;
             else if (r.image_path) imageUrl = S3_URL + r.image_path;
 
             return {
               lat,
               lng,
-              asset: r.asset_name?.replaceAll('_', ' ') || 'N/A',
+              asset: r.asset_name?.replaceAll("_", " ") || "N/A",
               id: r.anomaly_id || r.asset_id || r.row_id,
               status: r.status,
               category_id: r.category_id,
               chainage: r.chainage,
               lhs_rhs: r.lhs_rhs,
               remark: r.remark,
-              // algorithm: r.algorithm,
               video_date: r.video_date,
               direction: r.direction,
               master_id: r.master_id,
@@ -109,19 +99,15 @@ export const useDataFetcher = (filters, dataType) => {
               type_class: r.type_class,
               equipment_id: r.equipment_id,
               complete_image_name: r.complete_image_name,
-              image_url: imageUrl, // for tooltip
+              image_url: imageUrl,
             };
           })
           .filter(Boolean);
 
-        if (!points.length) {
-          console.warn(`⚠️ No valid map points found for ${dataType}`);
-        }
-
         setBreakdownData(formattedBreakdown);
         setMapPoints(points);
       } catch (error) {
-        console.error('Error fetching data:', error);
+        console.error("Error fetching data:", error);
         setBreakdownData([]);
         setMapPoints([]);
       } finally {
@@ -130,7 +116,7 @@ export const useDataFetcher = (filters, dataType) => {
     };
 
     fetchData();
-  }, [buildQuery, dataType]);
+  }, [buildQuery, dataType]); // ✅ Re-runs whenever filters.asset changes
 
   return { breakdownData, mapPoints, loading };
 };
