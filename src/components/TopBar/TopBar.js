@@ -7,12 +7,30 @@ function TopBar({ filters, setFilters }) {
   const [chainagePopupOpen, setChainagePopupOpen] = useState(false);
   const [fromChainage, setFromChainage] = useState("");
   const [toChainage, setToChainage] = useState("");
+  const [assetOptions, setAssetOptions] = useState([]);
 
   const dropdownRef = useRef(null);
   const chainageRef = useRef(null);
 
-  // Options from 30 to 90
-  const assetOptions = Array.from({ length: 61 }, (_, i) => i + 30);
+  useEffect(() => {
+    const fetchAssets = async () => {
+      try {
+        const res = await fetch("https://nodeqa.seekright.com/utils/asset_id");
+        const data = await res.json();
+
+        if (data.status === 200 && Array.isArray(data.data)) {
+          const sortedAssets = data.data.sort((a, b) => a - b);
+          setAssetOptions(sortedAssets);
+        } else {
+          console.error("Unexpected API response:", data);
+        }
+      } catch (err) {
+        console.error("Error fetching assets:", err);
+      }
+    };
+
+    fetchAssets();
+  }, []);
 
   // Toggle dropdown open/close
   const toggleDropdown = () => setDropdownOpen(!dropdownOpen);
@@ -38,20 +56,14 @@ function TopBar({ filters, setFilters }) {
   // Close dropdown/popup when clicking outside
   useEffect(() => {
     const handleClickOutside = (event) => {
-      if (
-        dropdownRef.current &&
-        !dropdownRef.current.contains(event.target)
-      ) {
+      if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
         setDropdownOpen(false);
       }
-
-      if (
-        chainageRef.current &&
-        !chainageRef.current.contains(event.target)
-      ) {
+      if (chainageRef.current && !chainageRef.current.contains(event.target)) {
         setChainagePopupOpen(false);
       }
     };
+
     document.addEventListener("mousedown", handleClickOutside);
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
