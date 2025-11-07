@@ -46,7 +46,8 @@
   cursor: pointer;
   width: 115px;
   text-align: left;
-  height: 17
+  height: 17;
+  font-size: 13px;
 }
 
 .dropdown {
@@ -137,3 +138,88 @@
   background: #ffcc00;
 }
 
+.topbar .dropdown {
+  position: relative;
+  display: inline-block;
+  margin-right: 10px;
+  font-size: 13px;
+}
+
+/* Dropdown header (button-style trigger) */
+.topbar .dropdown-header {
+  background: #2b2b2b;
+  color: #fff;
+  border: none;
+  padding: 6px 10px;
+  border-radius: 6px;
+  cursor: pointer;
+  width: 160px; /* wider to fit longer asset names */
+  text-align: left;
+  font-size: 13px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Dropdown list container */
+.topbar .dropdown-list {
+  position: absolute;
+  top: 36px;
+  left: 0;
+  min-width: 180px; /* increased width */
+  max-width: 260px; /* prevents it from going too wide */
+  max-height: 200px; /* scrollable height */
+  overflow-y: auto;
+  background: #2b2b2b;
+  border: 1px solid #444;
+  border-radius: 6px;
+  z-index: 100;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
+  scrollbar-width: thin;
+  scrollbar-color: #555 #2b2b2b;
+}
+
+/* Custom scrollbar for WebKit */
+.topbar .dropdown-list::-webkit-scrollbar {
+  width: 6px;
+}
+.topbar .dropdown-list::-webkit-scrollbar-thumb {
+  background-color: #555;
+  border-radius: 3px;
+}
+
+/* Individual dropdown items */
+.topbar .dropdown-item {
+  display: flex;
+  align-items: center;
+  padding: 6px 10px;
+  gap: 8px;
+  font-size: 13px;
+  line-height: 1.6;
+  color: #ddd;
+  cursor: pointer;
+  transition: background 0.2s ease;
+  white-space: nowrap;
+}
+
+.topbar .dropdown-item:hover {
+  background: #3a3a3a;
+}
+
+.topbar .dropdown-item input[type="checkbox"] {
+  flex-shrink: 0;
+  margin: 0;
+  vertical-align: middle;
+  accent-color: #ffcc00;
+  width: 14px;
+  height: 14px;
+  transform: translateY(1px); 
+}
+
+/* Label text span */
+.topbar .dropdown-item span {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

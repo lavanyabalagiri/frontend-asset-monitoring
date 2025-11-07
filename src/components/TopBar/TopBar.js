@@ -12,6 +12,7 @@ function TopBar({ filters, setFilters }) {
   const dropdownRef = useRef(null);
   const chainageRef = useRef(null);
 
+  // Fetch asset options from API
   useEffect(() => {
     const fetchAssets = async () => {
       try {
@@ -19,7 +20,9 @@ function TopBar({ filters, setFilters }) {
         const data = await res.json();
 
         if (data.status === 200 && Array.isArray(data.data)) {
-          const sortedAssets = data.data.sort((a, b) => a - b);
+          const sortedAssets = data.data.sort(
+            (a, b) => a.asset_id - b.asset_id
+          );
           setAssetOptions(sortedAssets);
         } else {
           console.error("Unexpected API response:", data);
@@ -39,9 +42,9 @@ function TopBar({ filters, setFilters }) {
   const toggleChainagePopup = () => setChainagePopupOpen(!chainagePopupOpen);
 
   // Handle selection
-  const handleSelect = (num) => {
+  const handleSelect = (id) => {
     setSelectedAssets((prev) =>
-      prev.includes(num) ? prev.filter((x) => x !== num) : [...prev, num]
+      prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]
     );
   };
 
@@ -84,19 +87,30 @@ function TopBar({ filters, setFilters }) {
 
   return (
     <div className="topbar">
+      {/* Toggle Buttons */}
       <div className="toggle-section">
         <button>Fixed</button>
         <button>Linear</button>
       </div>
 
+      {/* Statistics */}
       <div className="stats">
-        <div><b>Total:</b> 2,890</div>
-        <div><b>Rectified:</b> 4,890</div>
-        <div><b>Crossed SLA:</b> 390</div>
+        <div>
+          <b>Total:</b> 2,890
+        </div>
+        <div>
+          <b>Rectified:</b> 4,890
+        </div>
+        <div>
+          <b>Crossed SLA:</b> 390
+        </div>
       </div>
 
+      {/* Filters */}
       <div className="filters">
-        <select><option>Date</option></select>
+        <select>
+          <option>Date</option>
+        </select>
 
         {/* Chainage popup filter */}
         <div className="chainage-filter" ref={chainageRef}>
@@ -135,21 +149,24 @@ function TopBar({ filters, setFilters }) {
           </div>
           {dropdownOpen && (
             <div className="dropdown-list">
-              {assetOptions.map((num) => (
-                <label key={num} className="dropdown-item">
+              {assetOptions.map((asset) => (
+                <label key={asset.asset_id} className="dropdown-item">
                   <input
                     type="checkbox"
-                    checked={selectedAssets.includes(num)}
-                    onChange={() => handleSelect(num)}
+                    checked={selectedAssets.includes(asset.asset_id)}
+                    onChange={() => handleSelect(asset.asset_id)}
                   />
-                  {num}
+                {asset.asset_name}
                 </label>
               ))}
             </div>
           )}
         </div>
 
-        <select><option>Direction</option></select>
+        <select>
+          <option>Direction</option>
+        </select>
+
         <input type="text" placeholder="Search Anomaly ID" />
       </div>
     </div>

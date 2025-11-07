@@ -1,19 +1,18 @@
-// src/App.js
-import './App.css';
+import React, { useState } from "react";
+import { BrowserRouter as Router, Routes, Route, Navigate, useNavigate } from "react-router-dom";
+import "./App.css";
 import Sidebar from './components/SideBar/SideBar';
 import TopBar from './components/TopBar/TopBar';
 import RightPanel from './components/RightPanel/RightPanel';
 import MapComponent from './components/MapComponent/MapComponent';
-import { useState } from 'react';
-import { useDataFetcher } from './hooks/useDataFetcher';
-// import { log } from '@luma.gl/core';
+import LoginPage from "./components/Login/LoginPage"; 
+import {useDataFetcher} from "./hooks/useDataFetcher";
 
-function App() {
+function Dashboard() {
   const [filters, setFilters] = useState({});
-  const [activeMenu, setActiveMenu] = useState('tracking');
+  const [activeMenu, setActiveMenu] = useState("tracking");
 
   const { breakdownData, mapPoints, loading } = useDataFetcher(filters, activeMenu);
-console.log(mapPoints);
 
   return (
     <div className="app-container">
@@ -26,6 +25,33 @@ console.log(mapPoints);
         </div>
       </div>
     </div>
+  );
+}
+
+function App() {
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
+
+  return (
+    <Router>
+      <Routes>
+        {/* Login Page */}
+        <Route path="/login" element={<LoginPage onLogin={() => setIsAuthenticated(true)} />} />
+
+        {/* Protected Dashboard */}
+        <Route
+          path="/dashboard"
+          element={
+            isAuthenticated ? <Dashboard /> : <Navigate to="/login" replace />
+          }
+        />
+
+        {/* Default Route */}
+        <Route
+          path="*"
+          element={<Navigate to={isAuthenticated ? "/dashboard" : "/login"} replace />}
+        />
+      </Routes>
+    </Router>
   );
 }
 
