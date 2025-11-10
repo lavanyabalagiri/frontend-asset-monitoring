@@ -1,19 +1,22 @@
 import React, { useState, useRef, useEffect } from "react";
 import "./TopBar.css";
-import DateRangePicker from "../DateRangePicker/DateRangePicker"; // adjust path if needed
+import DateRangePicker from "../DateRangePicker/DateRangePicker";
 
-function TopBar({ filters, setFilters }) {
+function TopBar({ filters = {}, setFilters = () => {} }) {
   const [selectedAssets, setSelectedAssets] = useState([]);
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [chainagePopupOpen, setChainagePopupOpen] = useState(false);
   const [fromChainage, setFromChainage] = useState("");
   const [toChainage, setToChainage] = useState("");
   const [assetOptions, setAssetOptions] = useState([]);
+  const [anomalySearch, setAnomalySearch] = useState(filters.row_id || "");
+  const [searchDirty, setSearchDirty] = useState(false); // ✅ track if value changed
 
   const dropdownRef = useRef(null);
   const chainageRef = useRef(null);
+  const searchRef = useRef(null);
 
-  // Fetch asset options from API
+  // Fetch asset options
   useEffect(() => {
     const fetchAssets = async () => {
       try {
@@ -32,15 +35,14 @@ function TopBar({ filters, setFilters }) {
         console.error("Error fetching assets:", err);
       }
     };
-
     fetchAssets();
   }, []);
 
-  // Toggle dropdown open/close
+  // Dropdown toggle
   const toggleDropdown = () => setDropdownOpen(!dropdownOpen);
   const toggleChainagePopup = () => setChainagePopupOpen(!chainagePopupOpen);
 
-  // Handle selection
+  // Handle asset select
   const handleSelect = (id) => {
     setSelectedAssets((prev) =>
       prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]
@@ -55,20 +57,29 @@ function TopBar({ filters, setFilters }) {
     }));
   }, [selectedAssets, setFilters]);
 
-  // Close dropdown/popup when clicking outside
+  // Close dropdowns when clicking outside
   useEffect(() => {
     const handleClickOutside = (event) => {
       if (dropdownRef.current && !dropdownRef.current.contains(event.target))
         setDropdownOpen(false);
       if (chainageRef.current && !chainageRef.current.contains(event.target))
         setChainagePopupOpen(false);
+
+      // ✅ Trigger search only if input lost focus and was modified
+      if (
+        searchRef.current &&
+        !searchRef.current.contains(event.target) &&
+        searchDirty
+      ) {
+        applySearch();
+      }
     };
 
     document.addEventListener("mousedown", handleClickOutside);
     return () => document.removeEventListener("mousedown", handleClickOutside);
-  }, []);
+  }, [searchDirty, anomalySearch]);
 
-  // Handle Apply button for Chainage
+  // Chainage filter
   const applyChainageFilter = () => {
     if (fromChainage && toChainage) {
       setFilters((prev) => ({
@@ -82,13 +93,32 @@ function TopBar({ filters, setFilters }) {
     }
   };
 
-  // Handle Date Range change (from DateRangePicker)
+  // Date range filter
   const handleDateChange = ({ from, to }) => {
     setFilters((prev) => ({
       ...prev,
       periodFrom: from ? from.toISOString().split("T")[0] : "",
       periodTo: to ? to.toISOString().split("T")[0] : "",
     }));
+  };
+
+  // ✅ Apply search manually
+  const applySearch = () => {
+    setSearchDirty(false);
+    setFilters((prev) => ({
+      ...prev,
+      row_id: anomalySearch.trim() || "",
+    }));
+  };
+
+  // ✅ On Enter key press in search
+  const handleSearchKey = (e) => {
+    if (e.key === "Enter") {
+      applySearch();
+      e.target.blur();
+    } else {
+      setSearchDirty(true);
+    }
   };
 
   return (
@@ -114,10 +144,9 @@ function TopBar({ filters, setFilters }) {
 
       {/* Filters */}
       <div className="filters">
-        {/* ✅ Date Range Picker */}
         <DateRangePicker onDateChange={handleDateChange} />
 
-        {/* Chainage popup filter */}
+        {/* Chainage Filter */}
         <div className="chainage-filter" ref={chainageRef}>
           <div className="chainage-header" onClick={toggleChainagePopup}>
             Chainage
@@ -147,7 +176,7 @@ function TopBar({ filters, setFilters }) {
           )}
         </div>
 
-        {/* Asset Multi-select Dropdown */}
+        {/* Asset Multi-select */}
         <div className="dropdown" ref={dropdownRef}>
           <div className="dropdown-header" onClick={toggleDropdown}>
             Assets {selectedAssets.length > 0 && `(${selectedAssets.length})`}
@@ -168,11 +197,24 @@ function TopBar({ filters, setFilters }) {
           )}
         </div>
 
+        {/* Direction Dropdown */}
         <select>
           <option>Direction</option>
         </select>
 
-        <input type="text" placeholder="Search Anomaly ID" />
+        {/* ✅ Anomaly Search */}
+        <div ref={searchRef}>
+          <input
+            type="number"
+            placeholder="Search Anomaly ID"
+            value={anomalySearch}
+            onChange={(e) => {
+              setAnomalySearch(e.target.value);
+              setSearchDirty(true);
+            }}
+            onKeyDown={handleSearchKey}
+          />
+        </div>
       </div>
     </div>
   );

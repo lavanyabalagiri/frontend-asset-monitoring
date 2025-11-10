@@ -21,11 +21,14 @@ export const useDataFetcher = (filters, dataType) => {
 
   const buildQuery = useCallback(() => {
     const params = new URLSearchParams();
+
     if (filters.periodFrom) params.append("periodFrom", filters.periodFrom);
     if (filters.periodTo) params.append("periodTo", filters.periodTo);
-    if (filters.asset) params.append("asset_ids", filters.asset); // ✅ multiple asset IDs (comma-separated)
+    if (filters.asset) params.append("asset_ids", filters.asset);
     if (filters.chainageFrom) params.append("minChainageValue", filters.chainageFrom);
     if (filters.chainageTo) params.append("maxChainageValue", filters.chainageTo);
+    if (filters.row_id) params.append("row_id", filters.row_id); // ✅ add row_id param
+
     return params.toString();
   }, [filters]);
 
@@ -116,7 +119,7 @@ export const useDataFetcher = (filters, dataType) => {
     };
 
     fetchData();
-  }, [buildQuery, dataType]); // ✅ Re-runs whenever filters.asset changes
+  }, [buildQuery, dataType]); // ✅ re-fetch when filters change
 
   return { breakdownData, mapPoints, loading };
 };
