@@ -27,7 +27,8 @@ export const useDataFetcher = (filters, dataType) => {
     if (filters.asset) params.append("asset_ids", filters.asset);
     if (filters.chainageFrom) params.append("minChainageValue", filters.chainageFrom);
     if (filters.chainageTo) params.append("maxChainageValue", filters.chainageTo);
-    if (filters.row_id) params.append("row_id", filters.row_id); // ✅ add row_id param
+    if (filters.row_id) params.append("row_id", filters.row_id);
+    if (filters.isShoulderMedian) params.append("isShoulderMedian", filters.isShoulderMedian); // ✅ new param
 
     return params.toString();
   }, [filters]);
@@ -119,7 +120,7 @@ export const useDataFetcher = (filters, dataType) => {
     };
 
     fetchData();
-  }, [buildQuery, dataType]); // ✅ re-fetch when filters change
+  }, [buildQuery, dataType]);
 
   return { breakdownData, mapPoints, loading };
 };

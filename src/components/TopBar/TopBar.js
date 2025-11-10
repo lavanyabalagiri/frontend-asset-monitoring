@@ -10,13 +10,14 @@ function TopBar({ filters = {}, setFilters = () => {} }) {
   const [toChainage, setToChainage] = useState("");
   const [assetOptions, setAssetOptions] = useState([]);
   const [anomalySearch, setAnomalySearch] = useState(filters.row_id || "");
-  const [searchDirty, setSearchDirty] = useState(false); // ✅ track if value changed
+  const [searchDirty, setSearchDirty] = useState(false);
+  const [direction, setDirection] = useState(filters.isShoulderMedian || "");
 
   const dropdownRef = useRef(null);
   const chainageRef = useRef(null);
   const searchRef = useRef(null);
 
-  // Fetch asset options
+  // ✅ Fetch asset options
   useEffect(() => {
     const fetchAssets = async () => {
       try {
@@ -24,9 +25,7 @@ function TopBar({ filters = {}, setFilters = () => {} }) {
         const data = await res.json();
 
         if (data.status === 200 && Array.isArray(data.data)) {
-          const sortedAssets = data.data.sort(
-            (a, b) => a.asset_id - b.asset_id
-          );
+          const sortedAssets = data.data.sort((a, b) => a.asset_id - b.asset_id);
           setAssetOptions(sortedAssets);
         } else {
           console.error("Unexpected API response:", data);
@@ -38,18 +37,14 @@ function TopBar({ filters = {}, setFilters = () => {} }) {
     fetchAssets();
   }, []);
 
-  // Dropdown toggle
-  const toggleDropdown = () => setDropdownOpen(!dropdownOpen);
-  const toggleChainagePopup = () => setChainagePopupOpen(!chainagePopupOpen);
-
-  // Handle asset select
+  // ✅ Handle asset select
   const handleSelect = (id) => {
     setSelectedAssets((prev) =>
       prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]
     );
   };
 
-  // Update filters when selected assets change
+  // ✅ Update filters when selected assets change
   useEffect(() => {
     setFilters((prev) => ({
       ...prev,
@@ -57,7 +52,7 @@ function TopBar({ filters = {}, setFilters = () => {} }) {
     }));
   }, [selectedAssets, setFilters]);
 
-  // Close dropdowns when clicking outside
+  // ✅ Close dropdowns when clicking outside
   useEffect(() => {
     const handleClickOutside = (event) => {
       if (dropdownRef.current && !dropdownRef.current.contains(event.target))
@@ -65,7 +60,7 @@ function TopBar({ filters = {}, setFilters = () => {} }) {
       if (chainageRef.current && !chainageRef.current.contains(event.target))
         setChainagePopupOpen(false);
 
-      // ✅ Trigger search only if input lost focus and was modified
+      // Trigger search only if input lost focus & changed
       if (
         searchRef.current &&
         !searchRef.current.contains(event.target) &&
@@ -79,7 +74,7 @@ function TopBar({ filters = {}, setFilters = () => {} }) {
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, [searchDirty, anomalySearch]);
 
-  // Chainage filter
+  // ✅ Apply Chainage Filter
   const applyChainageFilter = () => {
     if (fromChainage && toChainage) {
       setFilters((prev) => ({
@@ -93,7 +88,7 @@ function TopBar({ filters = {}, setFilters = () => {} }) {
     }
   };
 
-  // Date range filter
+  // ✅ Handle date range
   const handleDateChange = ({ from, to }) => {
     setFilters((prev) => ({
       ...prev,
@@ -111,7 +106,7 @@ function TopBar({ filters = {}, setFilters = () => {} }) {
     }));
   };
 
-  // ✅ On Enter key press in search
+  // ✅ Handle Enter key for search
   const handleSearchKey = (e) => {
     if (e.key === "Enter") {
       applySearch();
@@ -119,6 +114,16 @@ function TopBar({ filters = {}, setFilters = () => {} }) {
     } else {
       setSearchDirty(true);
     }
+  };
+
+  // ✅ Handle Direction Change
+  const handleDirectionChange = (e) => {
+    const value = e.target.value;
+    setDirection(value);
+    setFilters((prev) => {
+      if (prev.isShoulderMedian === value) return prev; // avoid redundant API call
+      return { ...prev, isShoulderMedian: value };
+    });
   };
 
   return (
@@ -129,7 +134,7 @@ function TopBar({ filters = {}, setFilters = () => {} }) {
         <button>Linear</button>
       </div>
 
-      {/* Statistics */}
+      {/* Stats */}
       <div className="stats">
         <div>
           <b>Total:</b> 2,890
@@ -148,7 +153,7 @@ function TopBar({ filters = {}, setFilters = () => {} }) {
 
         {/* Chainage Filter */}
         <div className="chainage-filter" ref={chainageRef}>
-          <div className="chainage-header" onClick={toggleChainagePopup}>
+          <div className="chainage-header" onClick={() => setChainagePopupOpen(!chainagePopupOpen)}>
             Chainage
           </div>
           {chainagePopupOpen && (
@@ -176,9 +181,9 @@ function TopBar({ filters = {}, setFilters = () => {} }) {
           )}
         </div>
 
-        {/* Asset Multi-select */}
+        {/* Asset Dropdown */}
         <div className="dropdown" ref={dropdownRef}>
-          <div className="dropdown-header" onClick={toggleDropdown}>
+          <div className="dropdown-header" onClick={() => setDropdownOpen(!dropdownOpen)}>
             Assets {selectedAssets.length > 0 && `(${selectedAssets.length})`}
           </div>
           {dropdownOpen && (
@@ -197,9 +202,11 @@ function TopBar({ filters = {}, setFilters = () => {} }) {
           )}
         </div>
 
-        {/* Direction Dropdown */}
-        <select>
-          <option>Direction</option>
+        {/* ✅ Direction Dropdown */}
+        <select value={direction} onChange={handleDirectionChange}>
+          <option value="">Direction</option>
+          <option value="Shoulder">Shoulder</option>
+          <option value="Median">Median</option>
         </select>
 
         {/* ✅ Anomaly Search */}
