@@ -1,22 +1,41 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import "./LoginPage.css";
-import logo from "../../Assets/seekrightlogo.jpg"; 
+import logo from "../../Assets/seekrightlogo.jpg";
 
 function LoginPage({ onLogin }) {
-  const [email, setEmail] = useState("");
+  const [username, setUsername] = useState(""); // changed from email to username (matches backend)
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const navigate = useNavigate();
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
+    setError("");
 
-    if (email === "admin@seekright.com" && password === "1234") {
-      onLogin(); 
-      navigate("/dashboard"); 
-    } else {
-      setError("Invalid email or password");
+    try {
+      const response = await fetch("https://nodeqa.seekright.com/user/login", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ username, password }),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        setError(data.error || "Login failed");
+        return;
+      }
+
+      // ✅ If successful
+      console.log("Login success:", data);
+      onLogin(data.user); 
+      navigate("/dashboard");
+    } catch (err) {
+      console.error("Login error:", err);
+      setError("Unable to connect to server");
     }
   };
 
@@ -28,12 +47,12 @@ function LoginPage({ onLogin }) {
         <h2 className="login-title">SeekRight Dashboard</h2>
 
         <form onSubmit={handleSubmit} className="login-form">
-          <label>Email</label>
+          <label>Username</label>
           <input
-            type="email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            placeholder="Enter email"
+            type="text"
+            value={username}
+            onChange={(e) => setUsername(e.target.value)}
+            placeholder="Enter username"
             required
           />
 
@@ -48,7 +67,9 @@ function LoginPage({ onLogin }) {
 
           {error && <p className="login-error">{error}</p>}
 
-          <button type="submit" className="login-button">Login</button>
+          <button type="submit" className="login-button">
+            Login
+          </button>
         </form>
       </div>
     </div>
