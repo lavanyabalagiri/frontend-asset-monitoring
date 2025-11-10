@@ -21,8 +21,8 @@ export const useDataFetcher = (filters, dataType) => {
 
   const buildQuery = useCallback(() => {
     const params = new URLSearchParams();
-    if (filters.fromDate) params.append("from_date", filters.fromDate);
-    if (filters.toDate) params.append("to_date", filters.toDate);
+    if (filters.periodFrom) params.append("periodFrom", filters.periodFrom);
+    if (filters.periodTo) params.append("periodTo", filters.periodTo);
     if (filters.asset) params.append("asset_ids", filters.asset); // ✅ multiple asset IDs (comma-separated)
     if (filters.chainageFrom) params.append("minChainageValue", filters.chainageFrom);
     if (filters.chainageTo) params.append("maxChainageValue", filters.chainageTo);

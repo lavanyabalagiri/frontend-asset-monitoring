@@ -2,14 +2,14 @@
 .date-range-picker-input {
   padding: 8px 36px 8px 12px; /* extra right padding for clear icon */
   border-radius: 6px;
-  border: 1px solid #444;
+  border: none;
   font-size: 14px;
   min-width: 200px;
-  height: 36px; /* fixed height so it doesn't jump */
+  height: 27px; /* fixed height so it doesn't jump */
   line-height: 20px;
   text-align: left;
-  background-color: #1e1e1e;
-  color: #e0e0e0;
+  background-color: #2b2b2b;
+  color: #fff;
   cursor: pointer;
   white-space: nowrap;
   overflow: hidden;
@@ -85,8 +85,7 @@
 
 /* The X icon inside the close button */
 .react-datepicker__close-icon {
-  width: 14px;
-  height: 14px;
+  width: 25px;
   display: inline-block;
   /* invert for dark background; if svg, this may not apply but keeps it safe */
   filter: invert(1);

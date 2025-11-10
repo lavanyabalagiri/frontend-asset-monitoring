@@ -1,5 +1,6 @@
 import React, { useState, useRef, useEffect } from "react";
 import "./TopBar.css";
+import DateRangePicker from "../DateRangePicker/DateRangePicker"; // adjust path if needed
 
 function TopBar({ filters, setFilters }) {
   const [selectedAssets, setSelectedAssets] = useState([]);
@@ -37,8 +38,6 @@ function TopBar({ filters, setFilters }) {
 
   // Toggle dropdown open/close
   const toggleDropdown = () => setDropdownOpen(!dropdownOpen);
-
-  // Toggle Chainage popup
   const toggleChainagePopup = () => setChainagePopupOpen(!chainagePopupOpen);
 
   // Handle selection
@@ -59,12 +58,10 @@ function TopBar({ filters, setFilters }) {
   // Close dropdown/popup when clicking outside
   useEffect(() => {
     const handleClickOutside = (event) => {
-      if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
+      if (dropdownRef.current && !dropdownRef.current.contains(event.target))
         setDropdownOpen(false);
-      }
-      if (chainageRef.current && !chainageRef.current.contains(event.target)) {
+      if (chainageRef.current && !chainageRef.current.contains(event.target))
         setChainagePopupOpen(false);
-      }
     };
 
     document.addEventListener("mousedown", handleClickOutside);
@@ -83,6 +80,15 @@ function TopBar({ filters, setFilters }) {
     } else {
       alert("Please enter both From and To chainage values.");
     }
+  };
+
+  // Handle Date Range change (from DateRangePicker)
+  const handleDateChange = ({ from, to }) => {
+    setFilters((prev) => ({
+      ...prev,
+      periodFrom: from ? from.toISOString().split("T")[0] : "",
+      periodTo: to ? to.toISOString().split("T")[0] : "",
+    }));
   };
 
   return (
@@ -108,9 +114,8 @@ function TopBar({ filters, setFilters }) {
 
       {/* Filters */}
       <div className="filters">
-        <select>
-          <option>Date</option>
-        </select>
+        {/* ✅ Date Range Picker */}
+        <DateRangePicker onDateChange={handleDateChange} />
 
         {/* Chainage popup filter */}
         <div className="chainage-filter" ref={chainageRef}>
@@ -156,7 +161,7 @@ function TopBar({ filters, setFilters }) {
                     checked={selectedAssets.includes(asset.asset_id)}
                     onChange={() => handleSelect(asset.asset_id)}
                   />
-                {asset.asset_name}
+                  {asset.asset_name}
                 </label>
               ))}
             </div>
