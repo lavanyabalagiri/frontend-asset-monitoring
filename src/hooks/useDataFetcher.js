@@ -10,13 +10,6 @@ export const useDataFetcher = (filters, dataType) => {
       ? "https://nodeqa.seekright.com/master"
       : "https://nodeqa.seekright.com/anomaly";
 
-  const INDIA_BOUNDS = {
-    latMin: 6,
-    latMax: 38,
-    lngMin: 68,
-    lngMax: 98,
-  };
-
   const S3_URL = "https://tlviz.s3.ap-south-1.amazonaws.com/SeekRight/";
 
   const buildQuery = useCallback(() => {
@@ -28,7 +21,8 @@ export const useDataFetcher = (filters, dataType) => {
     if (filters.chainageFrom) params.append("minChainageValue", filters.chainageFrom);
     if (filters.chainageTo) params.append("maxChainageValue", filters.chainageTo);
     if (filters.row_id) params.append("row_id", filters.row_id);
-    if (filters.isShoulderMedian) params.append("isShoulderMedian", filters.isShoulderMedian); // ✅ new param
+    if (filters.isShoulderMedian)
+      params.append("isShoulderMedian", filters.isShoulderMedian);
 
     return params.toString();
   }, [filters]);
@@ -60,7 +54,6 @@ export const useDataFetcher = (filters, dataType) => {
         }));
 
         const rawPoints = detailsData?.responseData?.[0]?.records || [];
-
         const points = rawPoints
           .map((r) => {
             let lat = parseFloat(r.latitude);
@@ -68,14 +61,6 @@ export const useDataFetcher = (filters, dataType) => {
 
             if (isNaN(lat) || isNaN(lng)) return null;
             if (lat > 90 || lat < -90) [lat, lng] = [lng, lat];
-
-            if (
-              lat < INDIA_BOUNDS.latMin ||
-              lat > INDIA_BOUNDS.latMax ||
-              lng < INDIA_BOUNDS.lngMin ||
-              lng > INDIA_BOUNDS.lngMax
-            )
-              return null;
 
             let imageUrl = "";
             if (r.frame_test) imageUrl = S3_URL + r.frame_test;
