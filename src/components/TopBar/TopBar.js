@@ -5,19 +5,21 @@ import DateRangePicker from "../DateRangePicker/DateRangePicker";
 function TopBar({ filters = {}, setFilters = () => {} }) {
   const [selectedAssets, setSelectedAssets] = useState([]);
   const [dropdownOpen, setDropdownOpen] = useState(false);
-  const [chainagePopupOpen, setChainagePopupOpen] = useState(false);
-  const [fromChainage, setFromChainage] = useState("");
-  const [toChainage, setToChainage] = useState("");
   const [assetOptions, setAssetOptions] = useState([]);
   const [anomalySearch, setAnomalySearch] = useState(filters.row_id || "");
   const [searchDirty, setSearchDirty] = useState(false);
   const [direction, setDirection] = useState(filters.isShoulderMedian || "");
 
+  // 🆕 Site filter states
+  const [siteDropdownOpen, setSiteDropdownOpen] = useState(false);
+  const [sites, setSites] = useState([]);
+  const [selectedSite, setSelectedSite] = useState(null);
+
   const dropdownRef = useRef(null);
-  const chainageRef = useRef(null);
+  const siteDropdownRef = useRef(null);
   const searchRef = useRef(null);
 
-  // ✅ Fetch asset options
+  // ✅ Fetch asset options (unchanged)
   useEffect(() => {
     const fetchAssets = async () => {
       try {
@@ -57,10 +59,13 @@ function TopBar({ filters = {}, setFilters = () => {} }) {
     const handleClickOutside = (event) => {
       if (dropdownRef.current && !dropdownRef.current.contains(event.target))
         setDropdownOpen(false);
-      if (chainageRef.current && !chainageRef.current.contains(event.target))
-        setChainagePopupOpen(false);
 
-      // Trigger search only if input lost focus & changed
+      if (
+        siteDropdownRef.current &&
+        !siteDropdownRef.current.contains(event.target)
+      )
+        setSiteDropdownOpen(false);
+
       if (
         searchRef.current &&
         !searchRef.current.contains(event.target) &&
@@ -73,20 +78,6 @@ function TopBar({ filters = {}, setFilters = () => {} }) {
     document.addEventListener("mousedown", handleClickOutside);
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, [searchDirty, anomalySearch]);
-
-  // ✅ Apply Chainage Filter
-  const applyChainageFilter = () => {
-    if (fromChainage && toChainage) {
-      setFilters((prev) => ({
-        ...prev,
-        chainageFrom: fromChainage,
-        chainageTo: toChainage,
-      }));
-      setChainagePopupOpen(false);
-    } else {
-      alert("Please enter both From and To chainage values.");
-    }
-  };
 
   // ✅ Handle date range
   const handleDateChange = ({ from, to }) => {
@@ -121,9 +112,36 @@ function TopBar({ filters = {}, setFilters = () => {} }) {
     const value = e.target.value;
     setDirection(value);
     setFilters((prev) => {
-      if (prev.isShoulderMedian === value) return prev; // avoid redundant API call
+      if (prev.isShoulderMedian === value) return prev;
       return { ...prev, isShoulderMedian: value };
     });
+  };
+
+  // 🆕 Fetch sites when site filter clicked (lazy load)
+  const fetchSites = async () => {
+    try {
+      const userId = localStorage.getItem("user_id") || 1; // example fallback
+      const res = await fetch(`https://nodeqa.seekright.com/site/${userId}`);
+      const data = await res.json();
+
+      if (Array.isArray(data.sites)) {
+        setSites(data.sites);
+      } else {
+        console.error("Unexpected site API response:", data);
+      }
+    } catch (err) {
+      console.error("Error fetching sites:", err);
+    }
+  };
+
+  // 🆕 Handle selecting a site
+  const handleSelectSite = (site) => {
+    setSelectedSite(site);
+    setFilters((prev) => ({
+      ...prev,
+      site_ids: site.site_ids.join(","), // add comma-separated IDs for API
+    }));
+    setSiteDropdownOpen(false);
   };
 
   return (
@@ -149,41 +167,42 @@ function TopBar({ filters = {}, setFilters = () => {} }) {
 
       {/* Filters */}
       <div className="filters">
+        {/* ✅ Date Range */}
         <DateRangePicker onDateChange={handleDateChange} />
 
-        {/* Chainage Filter */}
-        <div className="chainage-filter" ref={chainageRef}>
-          <div className="chainage-header" onClick={() => setChainagePopupOpen(!chainagePopupOpen)}>
-            Chainage
+        {/* 🆕 Site Filter Dropdown */}
+        <div className="site-filter" ref={siteDropdownRef}>
+          <div
+            className="site-header"
+            onClick={() => {
+              if (!siteDropdownOpen) fetchSites();
+              setSiteDropdownOpen(!siteDropdownOpen);
+            }}
+          >
+            {selectedSite ? selectedSite.site_name : "Select Site"}
           </div>
-          {chainagePopupOpen && (
-            <div className="chainage-popup">
-              <div className="input-group">
-                <label>From:</label>
-                <input
-                  type="number"
-                  value={fromChainage}
-                  onChange={(e) => setFromChainage(e.target.value)}
-                  placeholder="Start"
-                />
-              </div>
-              <div className="input-group">
-                <label>To:</label>
-                <input
-                  type="number"
-                  value={toChainage}
-                  onChange={(e) => setToChainage(e.target.value)}
-                  placeholder="End"
-                />
-              </div>
-              <button onClick={applyChainageFilter}>Apply</button>
+
+          {siteDropdownOpen && (
+            <div className="site-dropdown-list">
+              {sites.map((site, idx) => (
+                <div
+                  key={idx}
+                  className="site-item"
+                  onClick={() => handleSelectSite(site)}
+                >
+                  {site.site_name}
+                </div>
+              ))}
             </div>
           )}
         </div>
 
         {/* Asset Dropdown */}
         <div className="dropdown" ref={dropdownRef}>
-          <div className="dropdown-header" onClick={() => setDropdownOpen(!dropdownOpen)}>
+          <div
+            className="dropdown-header"
+            onClick={() => setDropdownOpen(!dropdownOpen)}
+          >
             Assets {selectedAssets.length > 0 && `(${selectedAssets.length})`}
           </div>
           {dropdownOpen && (

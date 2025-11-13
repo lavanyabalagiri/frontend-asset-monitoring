@@ -21,6 +21,7 @@ export const useDataFetcher = (filters, dataType) => {
     if (filters.chainageFrom) params.append("minChainageValue", filters.chainageFrom);
     if (filters.chainageTo) params.append("maxChainageValue", filters.chainageTo);
     if (filters.row_id) params.append("row_id", filters.row_id);
+    if (filters.site_ids) params.append("site_ids", filters.site_ids);
     if (filters.isShoulderMedian)
       params.append("isShoulderMedian", filters.isShoulderMedian);
 

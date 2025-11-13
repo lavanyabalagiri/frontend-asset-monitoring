@@ -8,7 +8,7 @@ import MapComponent from './components/MapComponent/MapComponent';
 import LoginPage from "./components/Login/LoginPage"; 
 import {useDataFetcher} from "./hooks/useDataFetcher";
 
-function Dashboard() {
+function Dashboard({ user }) {
   const [filters, setFilters] = useState({});
   const [activeMenu, setActiveMenu] = useState("tracking");
 
@@ -18,7 +18,7 @@ function Dashboard() {
     <div className="app-container">
       <Sidebar activeMenu={activeMenu} onMenuClick={setActiveMenu} />
       <div className="main-content">
-        <TopBar setFilters={setFilters} />
+        <TopBar setFilters={setFilters} userId={user?.id} />
         <div className="map-section">
           <MapComponent mapPoints={mapPoints} loading={loading} />
           <RightPanel breakdownData={breakdownData} loading={loading} />
@@ -30,22 +30,28 @@ function Dashboard() {
 
 function App() {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [user, setUser] = useState(null);
 
   return (
     <Router>
       <Routes>
-        {/* Login Page */}
-        <Route path="/login" element={<LoginPage onLogin={() => setIsAuthenticated(true)} />} />
-
-        {/* Protected Dashboard */}
+        <Route
+          path="/login"
+          element={
+            <LoginPage
+              onLogin={(userData) => {
+                setUser(userData);
+                setIsAuthenticated(true);
+              }}
+            />
+          }
+        />
         <Route
           path="/dashboard"
           element={
-            isAuthenticated ? <Dashboard /> : <Navigate to="/login" replace />
+            isAuthenticated ? <Dashboard user={user} /> : <Navigate to="/login" replace />
           }
         />
-
-        {/* Default Route */}
         <Route
           path="*"
           element={<Navigate to={isAuthenticated ? "/dashboard" : "/login"} replace />}

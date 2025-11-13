@@ -223,3 +223,40 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+
+.site-filter {
+  position: relative;
+  display: inline-block;
+  margin-right: 12px;
+  cursor: pointer;
+  font-size: 13px;
+  background: #2b2b2b;
+  border-radius: 6px;
+  border: none;
+}
+
+.site-header {
+  background: #2a2a2a;
+  padding: 6px 10px;
+  border-radius: 6px !important;
+  /* border: 1px solid #444; */
+}
+
+.site-dropdown-list {
+  position: absolute;
+  background: #1f1f1f;
+  border: 1px solid #333;
+  border-radius: 6px;
+  top: 38px;
+  width: 160px;
+  z-index: 1000;
+}
+
+.site-item {
+  padding: 6px 10px;
+  cursor: pointer;
+}
+
+.site-item:hover {
+  background: #333;
+}
