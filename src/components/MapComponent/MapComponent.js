@@ -28,12 +28,12 @@ export default function MapComponent({ mapPoints, loading }) {
       container: mapContainer.current,
       style: "mapbox://styles/mapbox/dark-v11",
       center: [mapPoints[0]?.lng || 78, mapPoints[0]?.lat || 22],
-      zoom: 6,
+      zoom: 10,
       pitchWithRotate: false,
       dragRotate: false,
       scrollZoom: true,
       interactive: true,
-      antialias: true,
+      antialias: false,
     });
 
     map.addControl(new mapboxgl.NavigationControl(), "top-right");
@@ -57,9 +57,9 @@ export default function MapComponent({ mapPoints, loading }) {
         type: "circle",
         source: "assets",
         paint: {
-          "circle-radius": 6,
+          "circle-radius": 3,
           "circle-color": "grey",
-          "circle-stroke-width": 0.5,
+          "circle-stroke-width": 0.2,
           "circle-stroke-color": "#fff",
         },
       });

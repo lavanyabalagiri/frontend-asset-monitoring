@@ -1,12 +1,20 @@
-/* .sidebar {
-  width: 150px;
-  background: #1c1c1e;
+.sidebar {
+  width: 100px;
+  background:  white;
   display: flex;
   flex-direction: column;
-  align-items: center;
+  align-items: center !important;
   padding-top: 10px;
-} */
+  /* justify-content: center; */
+}
 
+.sidebar.menu{
+  background: white;
+  width: 10px;
+  display: flex;
+  align-items: center !important;
+  justify-content: center !important;
+}
 .logo {
   width: 60px;
   height: 60px;
@@ -22,19 +30,41 @@
   object-fit: contain;
 }
 
-.menu button {
-  background: none;
-  border: none;
-  color: #ccc;
+.menu button.active {
+  color: #ffcc00;
+}
+
+.menu {
+  width: 100%;
   display: flex;
   flex-direction: column;
   align-items: center;
-  font-size: 10px;
-  margin: 10px 0;
+}
+
+.menu button {
+  width: 100%;               /* Make all buttons same width */
+  background: none;
+  border: none;
+  color: black;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center; 
+  font-size: 13;
+  margin: 20px 0;
+  padding: 12px 0;           /* Consistent height */
   cursor: pointer;
+  border-radius: 8px;
+  transition: all 0.2s ease-in-out;
 }
 
 .menu button.active {
-  color: #ffcc00;
+  background-color: black;
+  color: white;
+  font-weight: 1000;
+}
+
+.menu button.active svg {
+  stroke: white !important;
 }
 

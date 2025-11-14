@@ -10,15 +10,10 @@ function BreakdownCard({ title, items }) {
         const hasTotal = item.total !== null && item.total !== 0;
 
         let displayValue = '';
-        if (hasDone && hasTotal) {
-          displayValue = `${item.done} / ${item.total}`;
-        } else if (hasDone) {
-          displayValue = `${item.done}`;
-        } else if (hasTotal) {
-          displayValue = `${item.total}`;
-        }
+        if (hasDone && hasTotal) displayValue = `${item.done} / ${item.total}`;
+        else if (hasDone) displayValue = `${item.done}`;
+        else if (hasTotal) displayValue = `${item.total}`;
 
-        // Calculate bar width safely
         const progressPercent =
           hasDone && hasTotal ? Math.min((item.done / item.total) * 100, 100) : 0;
 
