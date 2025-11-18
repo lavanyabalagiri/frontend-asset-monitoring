@@ -153,17 +153,23 @@ function TopBar({ filters = {}, setFilters = () => {} }) {
       </div>
 
       {/* Stats */}
-      <div className="stats">
-        <div>
-          <b>Total:</b> 2,890
-        </div>
-        <div>
-          <b>Rectified:</b> 4,890
-        </div>
-        <div>
-          <b>Crossed SLA:</b> 390
-        </div>
+     <div className="stats">
+      <div className="stat-box">
+        <span className="stat-label">Total</span>
+        <span className="stat-value">2,890</span>
       </div>
+
+      <div className="stat-box">
+        <span className="stat-label">Rectified</span>
+        <span className="stat-value">4,890</span>
+      </div>
+
+      <div className="stat-box">
+        <span className="stat-label">Crossed SLA</span>
+        <span className="stat-value">390</span>
+      </div>
+    </div>
+
 
       {/* Filters */}
       <div className="filters">

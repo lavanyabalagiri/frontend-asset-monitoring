@@ -47,3 +47,36 @@
 .tooltip-data div {
   margin-bottom: 4px;
 }
+
+.map-style-switcher {
+  position: absolute;
+  bottom: 20px;
+  left: 20px;
+  z-index: 9999;
+  display: flex;
+  gap: 8px;
+  background: rgba(20, 20, 20, 0.8);
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid #444;
+}
+
+.map-style-btn {
+  background: #222;
+  color: #fff;
+  padding: 6px 10px;
+  border-radius: 6px;
+  border: 1px solid #555;
+  cursor: pointer;
+  font-size: 12px;
+}
+
+.map-style-btn.active {
+  background: #00aaff;
+  color: #000;
+  border-color: #00aaff;
+}
+
+.map-style-btn:hover {
+  background: #333;
+}

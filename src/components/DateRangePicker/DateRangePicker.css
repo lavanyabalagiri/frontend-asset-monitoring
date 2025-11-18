@@ -4,7 +4,7 @@
   border-radius: 6px;
   border: none;
   font-size: 14px;
-  min-width: 200px;
+  min-width: 135px;
   height: 27px; /* fixed height so it doesn't jump */
   line-height: 20px;
   text-align: left;
@@ -17,6 +17,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: flex-start;
+  background-color: lightgrey;
 }
 
 /* ensure placeholder "DATE" is uppercase and visible */
