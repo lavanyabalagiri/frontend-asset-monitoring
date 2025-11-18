@@ -25,11 +25,15 @@ export default function MapComponent({ mapPoints, loading }) {
       }
       mapRef.current = null;
     }
+    const activeBtn = document.querySelector(".map-style-btn.active");
+    const selectedStyle =
+      activeBtn?.getAttribute("data-style") ||
+      "mapbox://styles/mapbox/dark-v11";
 
     // CREATE MAP
     const map = new mapboxgl.Map({
       container: mapContainer.current,
-      style: "mapbox://styles/mapbox/dark-v11",
+      style: selectedStyle,
       center: [mapPoints[0]?.lng || 78, mapPoints[0]?.lat || 22],
       zoom: 10,
       minZoom: 4,
