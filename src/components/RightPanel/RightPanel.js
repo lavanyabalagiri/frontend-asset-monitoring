@@ -12,7 +12,7 @@ function toPascalCase(str) {
 }
 
 function RightPanel({ breakdownData }) {
-  const [panelWidth, setPanelWidth] = useState(300); // initial width
+  const [panelWidth, setPanelWidth] = useState(400); // initial width
   const [resizing, setResizing] = useState(false);
   const panelRef = useRef(null);
 
@@ -52,7 +52,9 @@ function RightPanel({ breakdownData }) {
         {(!breakdownData || breakdownData.length === 0) ? (
           <p style={{ color: "#999", textAlign: "center" }}>No breakdown data available</p>
         ) : (
-          breakdownData.map((category, index) => (
+          [...breakdownData]
+            .sort((a, b) => a.items.length - b.items.length) 
+            .map((category, index) => (
             <BreakdownCard
               key={index}
               title={toPascalCase(category.title)}

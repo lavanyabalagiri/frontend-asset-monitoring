@@ -69,7 +69,7 @@ export default function MapComponent({ mapPoints, loading }) {
         source: "assets",
         paint: {
           "circle-radius": 5,
-          "circle-color": "grey",
+          "circle-color": "red",
           "circle-stroke-width": 0.2,
           "circle-stroke-color": "#fff",
         },
