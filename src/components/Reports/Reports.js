@@ -1,5 +1,7 @@
 import React, { useEffect, useState } from "react";
 import "./Reports.css";
+import { jsPDF } from "jspdf";
+import autoTable from "jspdf-autotable";
 
 const API_URL = "https://nodeqa.seekright.com/anomaly/details";
 const S3_URL = "https://tlviz.s3.ap-south-1.amazonaws.com/SeekRight/";
@@ -7,26 +9,83 @@ const S3_URL = "https://tlviz.s3.ap-south-1.amazonaws.com/SeekRight/";
 export default function ReportsModule() {
   const [rows, setRows] = useState([]);
   const [loading, setLoading] = useState(false);
-  const [previewEnabled, setPreviewEnabled] = useState(false);
+  const [previewEnabled, setPreviewEnabled] = useState(true);
   const [selectedCols, setSelectedCols] = useState([]);
 
   const ALL_COLUMNS = [
     { key: "anomaly_id", label: "Anomaly ID" },
-    { key: "asset_id", label: "Asset ID" },
+    { key: "master_id", label: "Master ID" },
+    { key: "asset_name", label: "Asset Name" },
     { key: "status", label: "Status" },
-    { key: "category_id", label: "Category" },
     { key: "chainage", label: "Chainage" },
     { key: "lhs_rhs", label: "LHS/RHS" },
     { key: "remark", label: "Remark" },
-    { key: "video_date", label: "Video Date" },
     { key: "latitude", label: "Latitude" },
     { key: "longitude", label: "Longitude" },
-    { key: "asset_name", label: "Asset Name" },
     { key: "direction", label: "Direction" },
-    { key: "image", label: "Image" }
+    { key: "category_id", label: "Category" },
+    { key: "image", label: "Image" },
+    { key: "video_date", label: "Video Date" },
+    { key: "road", label: "Road" },
+    { key: "algorithm", label: "Algorithm" },
+    { key: "frame_test", label: "Anomaly Image  " },
+
   ];
 
-  // Select all toggle
+const downloadExcel = () => {
+  if (!rows.length || selectedCols.length === 0) return;
+
+  const today = new Date().toISOString().split("T")[0];
+  const fileName = `anomaly_report_${today}.xlsx`;
+
+  const exportData = rows.map((row) => {
+    const obj = {};
+    selectedCols.forEach((col) => {
+      obj[ALL_COLUMNS.find((c) => c.key === col).label] =
+        col === "image" ? row[col] || "" : row[col];
+    });
+    return obj;
+  });
+
+  const XLSX = require("xlsx");
+
+  const ws = XLSX.utils.json_to_sheet(exportData);
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, "Report");
+
+  XLSX.writeFile(wb, fileName);
+};
+
+const downloadPDF = () => {
+  if (!rows.length || selectedCols.length === 0) return;
+
+  const today = new Date().toISOString().split("T")[0];
+  const fileName = `anomaly_report_${today}.pdf`;
+
+  const doc = new jsPDF("l", "mm", "a4");
+
+  const headers = selectedCols.map(
+    (col) => ALL_COLUMNS.find((c) => c.key === col).label
+  );
+
+  const body = rows.map((row) =>
+    selectedCols.map((col) =>
+      col === "image" ? (row[col] ? row[col] : "") : row[col] ?? ""
+    )
+  );
+
+  doc.text("Anomaly Report", 14, 12);
+
+  autoTable(doc, {
+    head: [headers],
+    body: body,
+    startY: 20,
+    styles: { fontSize: 7 }
+  });
+
+  doc.save(fileName);
+};
+
   const toggleSelectAll = () => {
     if (selectedCols.length === ALL_COLUMNS.length) {
       setSelectedCols([]); // unselect all
@@ -44,7 +103,6 @@ export default function ReportsModule() {
     );
   };
 
-  // Fetch only once
   useEffect(() => {
     let mounted = true;
     const load = async () => {
@@ -86,8 +144,10 @@ export default function ReportsModule() {
   return (
     <div className="report-container">
       <h2 className="report-title">Report Module</h2>
-
-      {/* Preview Toggle */}
+      <div className="download-buttons">
+  <button onClick={downloadExcel}>Download Excel</button>
+  <button onClick={downloadPDF}>Download PDF</button>
+</div>
       <div className="preview-toggle">
         <label>
           <input
@@ -99,7 +159,6 @@ export default function ReportsModule() {
         </label>
       </div>
 
-      {/* Column Selection */}
       <div className="column-select-box">
         <div className="select-all-row">
           <label>
@@ -126,7 +185,6 @@ export default function ReportsModule() {
         </div>
       </div>
 
-      {/* Preview */}
       {previewEnabled && (
         <div className="preview-box">
           {loading ? (
