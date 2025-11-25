@@ -21,10 +21,15 @@ function SideBar({ activeMenu, onMenuClick }) {
           className={activeMenu === 'tracking' ? 'active' : ''}
           onClick={() => onMenuClick('tracking')}
         >
-          <ClipboardList /> Tracking
+          <ClipboardList /> Anomaly
         </button>
         <button className={activeMenu === 'workorder' ? 'active' : ''}><FileText /> Work Order</button>
-        <button className={activeMenu === 'reports' ? 'active' : ''}><BarChart2 /> Reports</button>
+        <button
+          className={activeMenu === 'reports' ? 'active' : ''}
+          onClick={() => onMenuClick('reports')}
+          >
+          <BarChart2 /> Reports
+        </button>
       </nav>
     </div>
   );

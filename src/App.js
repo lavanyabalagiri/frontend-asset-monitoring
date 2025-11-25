@@ -7,6 +7,7 @@ import RightPanel from './components/RightPanel/RightPanel';
 import MapComponent from './components/MapComponent/MapComponent';
 import LoginPage from "./components/Login/LoginPage"; 
 import {useDataFetcher} from "./hooks/useDataFetcher";
+import Reports from "./components/Reports/Reports";
 
 function Dashboard({ user }) {
   const [filters, setFilters] = useState({});
@@ -20,9 +21,18 @@ function Dashboard({ user }) {
       <div className="main-content">
         <TopBar setFilters={setFilters} userId={user?.id} />
         <div className="map-section">
-          <MapComponent mapPoints={mapPoints} loading={loading} />
-          <RightPanel breakdownData={breakdownData} loading={loading} />
-        </div>
+
+          {(activeMenu === "tracking" || activeMenu === "asset") && (
+            <>
+              <MapComponent mapPoints={mapPoints} loading={loading} />
+              <RightPanel breakdownData={breakdownData} loading={loading} />
+            </>
+          )}
+
+          {activeMenu === "reports" && <Reports mapPoints={mapPoints} />}
+
+         </div>
+
       </div>
     </div>
   );

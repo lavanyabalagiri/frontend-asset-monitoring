@@ -29,7 +29,6 @@
 /* Hover/focus */
 .date-range-picker-input:hover {
   border-color: #777;
-  background-color: white;
 }
 .date-range-picker-input:focus {
   outline: none;

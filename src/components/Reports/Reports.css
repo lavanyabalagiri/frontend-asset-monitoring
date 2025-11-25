@@ -1,0 +1,102 @@
+.report-container {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding: 20px;
+}
+
+
+
+.report-title {
+  font-size: 22px;
+  font-weight: 600;
+  margin-bottom: 15px;
+}
+
+.preview-toggle {
+  margin-bottom: 10px;
+  font-size: 15px;
+}
+
+.column-select-box {
+  background: black;
+  padding: 15px;
+  border-radius: 10px;
+  margin-bottom: 10px;
+}
+
+.select-all-row {
+  margin-bottom: 10px;
+}
+
+.col-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 8px;
+}
+
+.col-item {
+  font-size: 14px;
+}
+
+.preview-box {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.table-scroll-area {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: auto;
+}
+
+
+
+.report-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.report-table th,
+.report-table td {
+  padding: 8px 12px;
+  border-bottom: 1px solid black;
+  font-size: 14px;
+}
+
+.report-table th {
+  background: rgb(101, 92, 92);
+  font-weight: 600;
+}
+
+.thumb {
+  width: 70px;
+  height: 40px;
+  object-fit: cover;
+  border-radius: 6px;
+}
+
+.loading {
+  font-size: 16px;
+  padding: 20px;
+}
+
+.count-footer {
+  margin-top: 12px;
+  font-size: 14px;
+  font-weight: 500;
+  text-align: right;
+}
+
+
+.report-table th {
+  position: sticky;
+  top: 0;
+  background: #6f6666;
+  z-index: 2;
+}
