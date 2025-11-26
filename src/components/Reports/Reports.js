@@ -10,7 +10,6 @@ export default function ReportsModule() {
   const [rows, setRows] = useState([]);
   const [loading, setLoading] = useState(false);
   const [previewEnabled, setPreviewEnabled] = useState(true);
-  const [selectedCols, setSelectedCols] = useState([]);
 
   const ALL_COLUMNS = [
     { key: "anomaly_id", label: "Anomaly ID" },
@@ -31,6 +30,9 @@ export default function ReportsModule() {
     { key: "frame_test", label: "Anomaly Image  " },
 
   ];
+const [selectedCols, setSelectedCols] = useState(
+  ALL_COLUMNS.map((c) => c.key)
+);
 
 const downloadExcel = () => {
   if (!rows.length || selectedCols.length === 0) return;
