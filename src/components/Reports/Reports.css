@@ -4,14 +4,14 @@
   flex-direction: column;
   overflow: hidden;
   padding: 20px;
+  color: white;
+  background: #1a1a1a;
 }
-
-
 
 .report-title {
   font-size: 22px;
   font-weight: 600;
-  margin-bottom: 10px;
+  margin-bottom: 12px;
 }
 
 .preview-toggle {
@@ -20,10 +20,11 @@
 }
 
 .column-select-box {
-  background: black;
+  background: #000000;
   padding: 15px;
   border-radius: 10px;
-  margin-bottom: 10px;
+  margin-bottom: 12px;
+  border: 1px solid #333;
 }
 
 .select-all-row {
@@ -45,6 +46,10 @@
   display: flex;
   flex-direction: column;
   min-height: 0;
+  background: #111;
+  border-radius: 10px;
+  border: 1px solid #333;
+  padding: 10px;
   overflow: hidden;
 }
 
@@ -53,69 +58,108 @@
   min-height: 0;
   overflow-y: auto;
   overflow-x: auto;
+  border-radius: 8px;
 }
-
 
 
 .report-table {
   width: 100%;
   border-collapse: collapse;
+  color: white;
 }
 
 .report-table th,
 .report-table td {
   padding: 8px 12px;
-  border-bottom: 1px solid black;
+  border-bottom: 1px solid #333;
   font-size: 14px;
 }
 
 .report-table th {
-  background: rgb(101, 92, 92);
+  background: #3b3b3b;
   font-weight: 600;
+  position: sticky;
+  top: 0;
+  z-index: 5;
 }
 
 .thumb {
   width: 70px;
-  height: 40px;
+  height: 42px;
   object-fit: cover;
   border-radius: 6px;
+  border: 1px solid #444;
 }
 
 .loading {
   font-size: 16px;
   padding: 20px;
+  text-align: center;
+  color: #aaa;
 }
 
 .count-footer {
-  margin-top: 12px;
   font-size: 14px;
   font-weight: 500;
   text-align: right;
+  padding: 6px 0;
+  color: #ccc;
 }
 
-
-.report-table th {
-  position: sticky;
-  top: 0;
-  background: #6f6666;
-  z-index: 2;
+.report-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
 }
 
 .download-buttons {
-  margin: 10px 0;
+  margin: 12px 0;
   display: flex;
   gap: 10px;
+  justify-content: flex-start;
+  align-items: center;
 }
 
 .download-buttons button {
   padding: 8px 16px;
-  background: #007bff;
-  color: white;
+  background: #ffaa00;
+  color: #111;
   border: none;
   cursor: pointer;
   border-radius: 6px;
+  font-size: 14px;
 }
 
-.download-buttons button:hover {
-  background: #005fcc;
+
+.pagination-controls button {
+  background: #2a2a2a;
+  color: #e0e0e0;
+  padding: 6px 14px;
+  border: 1px solid #444;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 10px;
+  transition: background 0.2s ease, transform 0.15s ease;
+}
+
+.pagination-controls button:hover:not(:disabled) {
+  background: #3c3c3c;
+  transform: translateY(-1px);
+}
+
+.pagination-controls .active-page {
+  background: #007bff;
+  border-color: #007bff;
+  color: white;
+  font-weight: 600;
+}
+
+.pagination-controls button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.pagination-span{
+font-size: 12px;
 }

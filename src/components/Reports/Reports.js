@@ -2,14 +2,20 @@ import React, { useEffect, useState } from "react";
 import "./Reports.css";
 import { jsPDF } from "jspdf";
 import autoTable from "jspdf-autotable";
+import * as XLSX from "xlsx";
 
 const API_URL = "https://nodeqa.seekright.com/anomaly/details";
 const S3_URL = "https://tlviz.s3.ap-south-1.amazonaws.com/SeekRight/";
 
 export default function ReportsModule() {
   const [rows, setRows] = useState([]);
+  const [totalRecords, setTotalRecords] = useState(0);
+  const [page, setPage] = useState(0);
   const [loading, setLoading] = useState(false);
   const [previewEnabled, setPreviewEnabled] = useState(true);
+  const [downloading, setDownloading] = useState(false);
+
+  const PAGE_SIZE = 20;
 
   const ALL_COLUMNS = [
     { key: "anomaly_id", label: "Anomaly ID" },
@@ -27,76 +33,125 @@ export default function ReportsModule() {
     { key: "video_date", label: "Video Date" },
     { key: "road", label: "Road" },
     { key: "algorithm", label: "Algorithm" },
-    { key: "frame_test", label: "Anomaly Image  " },
-
+    { key: "frame_test", label: "Anomaly Image" },
   ];
-const [selectedCols, setSelectedCols] = useState(
-  ALL_COLUMNS.map((c) => c.key)
-);
 
-const downloadExcel = () => {
-  if (!rows.length || selectedCols.length === 0) return;
-
-  const today = new Date().toISOString().split("T")[0];
-  const fileName = `anomaly_report_${today}.xlsx`;
-
-  const exportData = rows.map((row) => {
-    const obj = {};
-    selectedCols.forEach((col) => {
-      obj[ALL_COLUMNS.find((c) => c.key === col).label] =
-        col === "image" ? row[col] || "" : row[col];
-    });
-    return obj;
-  });
-
-  const XLSX = require("xlsx");
-
-  const ws = XLSX.utils.json_to_sheet(exportData);
-  const wb = XLSX.utils.book_new();
-  XLSX.utils.book_append_sheet(wb, ws, "Report");
-
-  XLSX.writeFile(wb, fileName);
-};
-
-const downloadPDF = () => {
-  if (!rows.length || selectedCols.length === 0) return;
-
-  const today = new Date().toISOString().split("T")[0];
-  const fileName = `anomaly_report_${today}.pdf`;
-
-  const doc = new jsPDF("l", "mm", "a4");
-
-  const headers = selectedCols.map(
-    (col) => ALL_COLUMNS.find((c) => c.key === col).label
+  const [selectedCols, setSelectedCols] = useState(
+    ALL_COLUMNS.map((c) => c.key)
   );
 
-  const body = rows.map((row) =>
-    selectedCols.map((col) =>
-      col === "image" ? (row[col] ? row[col] : "") : row[col] ?? ""
-    )
-  );
+  useEffect(() => {
+    if (!previewEnabled) return;
 
-  doc.text("Anomaly Report", 14, 12);
+    const fetchData = async () => {
+      setLoading(true);
 
-  autoTable(doc, {
-    head: [headers],
-    body: body,
-    startY: 20,
-    styles: { fontSize: 7 }
-  });
+      try {
+        const params = new URLSearchParams({
+          limit: PAGE_SIZE,
+          offset: page * PAGE_SIZE,
+        });
 
-  doc.save(fileName);
-};
+        const res = await fetch(`${API_URL}?${params.toString()}`);
+        const json = await res.json();
 
-  const toggleSelectAll = () => {
-    if (selectedCols.length === ALL_COLUMNS.length) {
-      setSelectedCols([]); // unselect all
-    } else {
-      setSelectedCols(ALL_COLUMNS.map((c) => c.key)); // select all
-    }
+        const raw = json?.responseData?.[0]?.records || [];
+        const total = json?.responseData?.[0]?.total_records || raw.length;
+
+        const formatted = raw.map((r) => ({
+          ...r,
+          latitude: parseFloat(r.latitude),
+          longitude: parseFloat(r.longitude),
+          image: r.frame_test
+            ? S3_URL + r.frame_test
+            : r.image_path
+            ? S3_URL + r.image_path
+            : null,
+        }));
+
+        setRows(formatted);
+        setTotalRecords(total);
+      } catch (err) {
+        console.log("Preview fetch error:", err);
+      }
+
+      setLoading(false);
+    };
+
+    fetchData();
+  }, [page, previewEnabled]);
+
+
+  const fetchFullDataForDownload = async () => {
+    const res = await fetch(API_URL);
+    const json = await res.json();
+    return json?.responseData?.[0]?.records || [];
   };
 
-  // Toggle single column
+
+  const downloadExcel = async () => {
+    setDownloading(true);
+
+    const fullData = await fetchFullDataForDownload();
+
+    const data = fullData.map((row) => {
+      const obj = {};
+      selectedCols.forEach((col) => {
+        const label = ALL_COLUMNS.find((c) => c.key === col).label;
+        obj[label] = col === "image" ? row[col] || "" : row[col];
+      });
+      return obj;
+    });
+
+    const ws = XLSX.utils.json_to_sheet(data);
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, "Report");
+
+    const today = new Date().toISOString().split("T")[0];
+    XLSX.writeFile(wb, `anomaly_report_${today}.xlsx`);
+
+    setDownloading(false);
+  };
+
+
+  const downloadPDF = async () => {
+    setDownloading(true);
+
+    const fullData = await fetchFullDataForDownload();
+
+    const doc = new jsPDF("l", "mm", "a4");
+
+    const headers = selectedCols.map(
+      (col) => ALL_COLUMNS.find((c) => c.key === col).label
+    );
+
+    const body = fullData.map((row) =>
+      selectedCols.map((col) =>
+        col === "image" ? (row[col] ? row[col] : "") : row[col] ?? ""
+      )
+    );
+
+    doc.text("Anomaly Report", 14, 12);
+
+    autoTable(doc, {
+      head: [headers],
+      body,
+      startY: 20,
+      styles: { fontSize: 7 },
+    });
+
+    const today = new Date().toISOString().split("T")[0];
+    doc.save(`anomaly_report_${today}.pdf`);
+
+    setDownloading(false);
+  };
+
+  const toggleSelectAll = () => {
+    if (selectedCols.length === ALL_COLUMNS.length)
+      setSelectedCols([]);
+    else setSelectedCols(ALL_COLUMNS.map((c) => c.key));
+  };
+
   const toggleCol = (key) => {
     setSelectedCols((prev) =>
       prev.includes(key)
@@ -105,57 +160,28 @@ const downloadPDF = () => {
     );
   };
 
-  useEffect(() => {
-    let mounted = true;
-    const load = async () => {
-      setLoading(true);
-      try {
-        const res = await fetch(API_URL);
-        const json = await res.json();
-
-        const raw = json?.responseData?.[0]?.records || [];
-
-        const formatted = raw.map((r) => ({
-          ...r,
-          latitude: parseFloat(r.latitude),
-          longitude: parseFloat(r.longitude),
-          image:
-            r.frame_test
-              ? S3_URL + r.frame_test
-              : r.image_path
-              ? S3_URL + r.image_path
-              : null,
-        }));
-
-        if (mounted) setRows(formatted);
-      } catch (e) {
-        console.log("Fetch error", e);
-      } finally {
-        if (mounted) setLoading(false);
-      }
-    };
-
-    load();
-    return () => {
-      mounted = false;
-    };
-  }, []);
-
-  const visibleRows = previewEnabled ? rows.slice(0, 20) : [];
-
   return (
     <div className="report-container">
+      <div className="report-header">
       <h2 className="report-title">Report Module</h2>
+
       <div className="download-buttons">
-  <button onClick={downloadExcel}>Download Excel</button>
-  <button onClick={downloadPDF}>Download PDF</button>
-</div>
+        <button onClick={downloadExcel} disabled={downloading}>
+          {downloading ? "Preparing..." : "Download Excel"}
+        </button>
+
+        <button onClick={downloadPDF} disabled={downloading}>
+          {downloading ? "Preparing..." : "Download PDF"}
+        </button>
+      </div>
+      </div>
+
       <div className="preview-toggle">
         <label>
           <input
             type="checkbox"
             checked={previewEnabled}
-            onChange={(e) => setPreviewEnabled(e.target.checked)}
+            onChange={() => setPreviewEnabled(!previewEnabled)}
           />
           Enable Preview
         </label>
@@ -193,39 +219,56 @@ const downloadPDF = () => {
             <div className="loading">Loading...</div>
           ) : (
             <>
-            <div className="table-scroll-area">
-
-              <table className="report-table">
-                <thead>
-                  <tr>
-                    {selectedCols.map((col) => (
-                      <th key={col}>
-                        {ALL_COLUMNS.find((x) => x.key === col)?.label}
-                      </th>
-                    ))}
-                  </tr>
-                </thead>
-
-                <tbody>
-                  {visibleRows.map((row, idx) => (
-                    <tr key={idx}>
+              <div className="table-scroll-area">
+                <table className="report-table">
+                  <thead>
+                    <tr>
                       {selectedCols.map((col) => (
-                        <td key={col}>
-                          {col === "image" && row[col] ? (
-                            <img src={row[col]} className="thumb" alt="" />
-                          ) : (
-                            String(row[col] ?? "-")
-                          )}
-                        </td>
+                        <th key={col}>
+                          {ALL_COLUMNS.find((x) => x.key === col).label}
+                        </th>
                       ))}
                     </tr>
-                  ))}
-                </tbody>
-              </table>
+                  </thead>
+
+                  <tbody>
+                    {rows.map((row, idx) => (
+                      <tr key={idx}>
+                        {selectedCols.map((col) => (
+                          <td key={col}>
+                            {col === "image" && row[col] ? (
+                              <img src={row[col]} className="thumb" alt="" />
+                            ) : (
+                              String(row[col] ?? "-")
+                            )}
+                          </td>
+                        ))}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
               </div>
 
               <div className="count-footer">
-                Showing {visibleRows.length} of {rows.length} records
+                Showing {rows.length} of {totalRecords} records
+              </div>
+
+              <div className="pagination-controls">
+                <button disabled={page === 0} onClick={() => setPage(page - 1)} style={{ marginRight:'5px' }}>
+                  Prev
+                </button>
+
+                <span className="pagination-span">
+                  Page {page + 1} / {Math.ceil(totalRecords / PAGE_SIZE)}
+                </span>
+
+                <button
+                  disabled={(page + 1) * PAGE_SIZE >= totalRecords}
+                  onClick={() => setPage(page + 1)}
+                  style={{ marginLeft:'5px' }}
+                >
+                  Next
+                </button>
               </div>
             </>
           )}
