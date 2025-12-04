@@ -10,16 +10,16 @@ function TopBar({ filters = {}, setFilters = () => {} }) {
   const [searchDirty, setSearchDirty] = useState(false);
   const [direction, setDirection] = useState(filters.isShoulderMedian || "");
 
-  // 🆕 Site filter states
   const [siteDropdownOpen, setSiteDropdownOpen] = useState(false);
   const [sites, setSites] = useState([]);
   const [selectedSite, setSelectedSite] = useState(null);
+  const [directionOpen, setDirectionOpen] = useState(false);
+  const directionRef = useRef(null);
 
   const dropdownRef = useRef(null);
   const siteDropdownRef = useRef(null);
   const searchRef = useRef(null);
 
-  // ✅ Fetch asset options (unchanged)
   useEffect(() => {
     const fetchAssets = async () => {
       try {
@@ -39,14 +39,12 @@ function TopBar({ filters = {}, setFilters = () => {} }) {
     fetchAssets();
   }, []);
 
-  // ✅ Handle asset select
   const handleSelect = (id) => {
     setSelectedAssets((prev) =>
       prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]
     );
   };
 
-  // ✅ Update filters when selected assets change
   useEffect(() => {
     setFilters((prev) => ({
       ...prev,
@@ -54,7 +52,6 @@ function TopBar({ filters = {}, setFilters = () => {} }) {
     }));
   }, [selectedAssets, setFilters]);
 
-  // ✅ Close dropdowns when clicking outside
   useEffect(() => {
     const handleClickOutside = (event) => {
       if (dropdownRef.current && !dropdownRef.current.contains(event.target))
@@ -65,6 +62,12 @@ function TopBar({ filters = {}, setFilters = () => {} }) {
         !siteDropdownRef.current.contains(event.target)
       )
         setSiteDropdownOpen(false);
+
+      if (
+        directionRef.current &&
+        !directionRef.current.contains(event.target)
+      )
+        setDirectionOpen(false);
 
       if (
         searchRef.current &&
@@ -79,7 +82,6 @@ function TopBar({ filters = {}, setFilters = () => {} }) {
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, [searchDirty, anomalySearch]);
 
-  // ✅ Handle date range
   const handleDateChange = ({ from, to }) => {
     setFilters((prev) => ({
       ...prev,
@@ -88,7 +90,6 @@ function TopBar({ filters = {}, setFilters = () => {} }) {
     }));
   };
 
-  // ✅ Apply search manually
   const applySearch = () => {
     setSearchDirty(false);
     setFilters((prev) => ({
@@ -97,7 +98,6 @@ function TopBar({ filters = {}, setFilters = () => {} }) {
     }));
   };
 
-  // ✅ Handle Enter key for search
   const handleSearchKey = (e) => {
     if (e.key === "Enter") {
       applySearch();
@@ -107,20 +107,18 @@ function TopBar({ filters = {}, setFilters = () => {} }) {
     }
   };
 
-  // ✅ Handle Direction Change
-  const handleDirectionChange = (e) => {
-    const value = e.target.value;
+  const handleDirectionChange = (value) => {
     setDirection(value);
     setFilters((prev) => {
       if (prev.isShoulderMedian === value) return prev;
       return { ...prev, isShoulderMedian: value };
     });
+    setDirectionOpen(false);
   };
 
-  // 🆕 Fetch sites when site filter clicked (lazy load)
   const fetchSites = async () => {
     try {
-      const userId = localStorage.getItem("user_id") || 1; // example fallback
+      const userId = localStorage.getItem("user_id") || 1;
       const res = await fetch(`https://nodeqa.seekright.com/site/${userId}`);
       const data = await res.json();
 
@@ -134,12 +132,11 @@ function TopBar({ filters = {}, setFilters = () => {} }) {
     }
   };
 
-  // 🆕 Handle selecting a site
   const handleSelectSite = (site) => {
     setSelectedSite(site);
     setFilters((prev) => ({
       ...prev,
-      site_ids: site.site_ids.join(","), // add comma-separated IDs for API
+      site_ids: site.site_ids.join(","),
     }));
     setSiteDropdownOpen(false);
   };
@@ -153,30 +150,27 @@ function TopBar({ filters = {}, setFilters = () => {} }) {
       </div>
 
       {/* Stats */}
-     <div className="stats">
-      <div className="stat-box">
-        <span className="stat-label">Total</span>
-        <span className="stat-value">2,890</span>
+      <div className="stats">
+        <div className="stat-box">
+          <span className="stat-label">Total</span>
+          <span className="stat-value">2,890</span>
+        </div>
+        <div className="stat-box">
+          <span className="stat-label">Rectified</span>
+          <span className="stat-value">4,890</span>
+        </div>
+        <div className="stat-box">
+          <span className="stat-label">Crossed SLA</span>
+          <span className="stat-value">390</span>
+        </div>
       </div>
-
-      <div className="stat-box">
-        <span className="stat-label">Rectified</span>
-        <span className="stat-value">4,890</span>
-      </div>
-
-      <div className="stat-box">
-        <span className="stat-label">Crossed SLA</span>
-        <span className="stat-value">390</span>
-      </div>
-    </div>
-
 
       {/* Filters */}
       <div className="filters">
-        {/* ✅ Date Range */}
+        {/* Date Range */}
         <DateRangePicker onDateChange={handleDateChange} />
 
-        {/* 🆕 Site Filter Dropdown */}
+        {/* Site Dropdown */}
         <div className="site-filter" ref={siteDropdownRef}>
           <div
             className="site-header"
@@ -227,14 +221,38 @@ function TopBar({ filters = {}, setFilters = () => {} }) {
           )}
         </div>
 
-        {/* ✅ Direction Dropdown */}
-        <select value={direction} onChange={handleDirectionChange}>
-          <option value="">Direction</option>
-          <option value="Shoulder">Shoulder</option>
-          <option value="Median">Median</option>
-        </select>
+        {/* Direction Dropdown */}
+        <div className="dropdown" ref={directionRef} style={{ minWidth: "fit-content", width: "auto" }}>
+          <div
+            className="dropdown-header"
+            onClick={() => setDirectionOpen(!directionOpen)}
+          >
+            {direction || "Direction"}
+          </div>
+          {directionOpen && (
+            <div className="dropdown-list">
+              {["Shoulder", "Median"].map((dir) => (
+                <div
+                  key={dir}
+                  className="dropdown-item"
+                  onClick={() => {
+                    // Toggle selection
+                    if (direction === dir) {
+                      handleDirectionChange(""); 
+                    } else {
+                      handleDirectionChange(dir);
+                    }
+                  }}
+                >
+                  {dir}
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
 
-        {/* ✅ Anomaly Search */}
+
+        {/* Anomaly Search */}
         <div ref={searchRef}>
           <input
             type="number"

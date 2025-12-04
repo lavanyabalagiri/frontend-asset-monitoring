@@ -16,13 +16,10 @@ export default function MapComponent({ mapPoints, loading }) {
 
     mapboxgl.accessToken = MAPBOX_TOKEN;
 
-    // REMOVE OLD MAP
     if (mapRef.current) {
       try {
         mapRef.current.remove();
-      } catch (err) {
-        console.warn("Map already removed:", err.message);
-      }
+      } catch {}
       mapRef.current = null;
     }
     const activeBtn = document.querySelector(".map-style-btn.active");
@@ -45,7 +42,7 @@ export default function MapComponent({ mapPoints, loading }) {
       antialias: false,
     });
 
-    map.addControl(new mapboxgl.NavigationControl(), "top-right");
+    map.addControl(new mapboxgl.NavigationControl(), "top-left");
 
     map.on("load", () => {
       if (!mapPoints || mapPoints.length === 0) return;
@@ -105,13 +102,12 @@ export default function MapComponent({ mapPoints, loading }) {
 
         popup.setLngLat(feature.geometry.coordinates).setHTML(html).addTo(map);
 
-        // Zoom functionality for image
         const img = document.querySelector(".tooltip-image");
         if (img) {
           let scale = 1;
           img.style.cursor = "zoom-in";
           img.onclick = () => {
-            scale = scale === 1 ? 2 : 1; // toggle zoom
+            scale = scale === 1 ? 2 : 1;
             img.style.transform = `scale(${scale})`;
             img.style.transition = "transform 0.3s ease";
             img.style.cursor = scale === 1 ? "zoom-in" : "zoom-out";
@@ -130,9 +126,6 @@ export default function MapComponent({ mapPoints, loading }) {
       geojson.features.forEach((f) => bounds.extend(f.geometry.coordinates));
       map.fitBounds(bounds, { padding: 60, duration: 1200 });
     });
-
-    // SAVE MAP
-    mapRef.current = map;
 
     setTimeout(() => {
       const buttons = document.querySelectorAll(".map-style-btn");
@@ -170,13 +163,23 @@ export default function MapComponent({ mapPoints, loading }) {
       });
     }, 300);
 
+    const resizeObserver = new ResizeObserver(() => {
+      if (mapRef.current) {
+        mapRef.current.resize();
+      }
+    });
+
+    resizeObserver.observe(mapContainer.current);
+
+    // SAVE MAP REF
+    mapRef.current = map;
+
     return () => {
+      resizeObserver.disconnect();
       if (mapRef.current) {
         try {
           mapRef.current.remove();
-        } catch (err) {
-          console.warn("Map already removed:", err.message);
-        }
+        } catch {}
       }
     };
   }, [mapPoints]);
@@ -186,7 +189,7 @@ export default function MapComponent({ mapPoints, loading }) {
       {loading && <div className="map-loader">Loading Map Data...</div>}
       <div ref={mapContainer} className="mapbox-map" />
 
-      {/*  BOTTOM-LEFT SWITCHER  */}
+      {/* SWITCHER */}
       <div className="map-style-switcher">
         <button
           className="map-style-btn active"

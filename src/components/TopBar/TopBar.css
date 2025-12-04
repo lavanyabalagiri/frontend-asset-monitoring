@@ -283,7 +283,8 @@ background: #333;
   border-radius: 6px !important;
   width: 115px;
   background-color: lightgrey;
-  /* border: 1px solid #444; */
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .site-dropdown-list {
@@ -304,4 +305,63 @@ background: #333;
 
 .site-item:hover {
   background: #333;
+}
+
+.filters select {
+  background-color: #1a1a1a; 
+  color: #fff;
+  border: 1px solid #333;
+  padding: 8px 12px;
+  border-radius: 6px;
+  font-size: 14px;
+  outline: none;
+  appearance: none; 
+  cursor: pointer;
+  min-width: 120px;
+}
+
+.filters select::after {
+  content: "▼";
+  position: absolute;
+  right: 12px;
+  pointer-events: none;
+}
+
+.dropdown-list,.site-filter, .site-headers{
+  text-overflow: ellipsis;
+}
+.dropdown {
+  position: relative;
+  display: inline-block;
+  cursor: pointer;
+}
+
+.dropdown-header {
+  background-color: #1a1a1a;
+  color: #fff;
+  border: 1px solid #333;
+  padding: 8px 12px;
+  border-radius: 6px;
+  font-size: 14px;
+  min-width: fit-content; 
+  width: auto;
+}
+
+.dropdown-list {
+  position: absolute;
+  background-color: #1a1a1a;
+  border: 1px solid #333;
+  border-radius: 6px;
+  margin-top: 4px;
+  z-index: 1000;
+  min-width: 100%; 
+}
+
+.dropdown-item {
+  padding: 6px 12px;
+  cursor: pointer;
+}
+
+.dropdown-item:hover {
+  background-color: #333;
 }

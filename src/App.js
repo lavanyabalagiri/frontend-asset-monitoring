@@ -20,18 +20,25 @@ function Dashboard({ user }) {
       <Sidebar activeMenu={activeMenu} onMenuClick={setActiveMenu} />
       <div className="main-content">
         <TopBar setFilters={setFilters} userId={user?.id} />
-        <div className="map-section">
-
+        <div className="map-section map-flex">
           {(activeMenu === "tracking" || activeMenu === "asset") && (
             <>
-              <MapComponent mapPoints={mapPoints} loading={loading} />
-              <RightPanel breakdownData={breakdownData} loading={loading} />
+              <div className="map-area">
+                <MapComponent mapPoints={mapPoints} loading={loading} />
+              </div>
+
+              <div className="right-panel-area">
+                <RightPanel breakdownData={breakdownData} loading={loading} />
+              </div>
             </>
           )}
 
-          {activeMenu === "reports" && <Reports mapPoints={mapPoints} />}
-
-         </div>
+          {activeMenu === "reports" && (
+            <div className="map-area">
+              <Reports mapPoints={mapPoints} />
+            </div>
+          )}
+        </div>
 
       </div>
     </div>
