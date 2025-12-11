@@ -14,6 +14,7 @@ function TopBar({ filters = {}, setFilters = () => {} }) {
   const [sites, setSites] = useState([]);
   const [selectedSite, setSelectedSite] = useState(null);
   const [directionOpen, setDirectionOpen] = useState(false);
+  const [searchTerm, setSearchTerm] = useState("");
   const directionRef = useRef(null);
 
   const dropdownRef = useRef(null);
@@ -144,10 +145,10 @@ function TopBar({ filters = {}, setFilters = () => {} }) {
   return (
     <div className="topbar">
       {/* Toggle Buttons */}
-      <div className="toggle-section">
+      {/* <div className="toggle-section">
         <button>Fixed</button>
         <button>Linear</button>
-      </div>
+      </div> */}
 
       {/* Stats */}
       <div className="stats">
@@ -197,29 +198,50 @@ function TopBar({ filters = {}, setFilters = () => {} }) {
           )}
         </div>
 
-        {/* Asset Dropdown */}
-        <div className="dropdown" ref={dropdownRef}>
-          <div
-            className="dropdown-header"
-            onClick={() => setDropdownOpen(!dropdownOpen)}
-          >
-            Assets {selectedAssets.length > 0 && `(${selectedAssets.length})`}
-          </div>
-          {dropdownOpen && (
-            <div className="dropdown-list">
-              {assetOptions.map((asset) => (
+     {/* Asset Dropdown */}
+      <div className="dropdown" ref={dropdownRef}>
+        <div
+          className="dropdown-header"
+          onClick={() => setDropdownOpen(!dropdownOpen)}
+        >
+          Assets {selectedAssets.length > 0 && `(${selectedAssets.length})`}
+        </div>
+
+        {dropdownOpen && (
+          <div className="dropdown-list">
+
+            {/* 🔍 Search Input */}
+            <input
+              type="text"
+              placeholder="Search assets..."
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              className="dropdown-search"
+            />
+
+            {/* 📌 Sorted + Filtered List */}
+            {assetOptions
+              .map((asset) => ({
+                ...asset,
+                formattedName: asset.asset_name.replace(/_/g, " ")
+              }))
+              .sort((a, b) => a.formattedName.localeCompare(b.formattedName))
+              .filter((a) =>
+                a.formattedName.toLowerCase().includes(searchTerm.toLowerCase())
+              )
+              .map((asset) => (
                 <label key={asset.asset_id} className="dropdown-item">
                   <input
                     type="checkbox"
                     checked={selectedAssets.includes(asset.asset_id)}
                     onChange={() => handleSelect(asset.asset_id)}
                   />
-                  {asset.asset_name}
+                  {asset.formattedName}
                 </label>
               ))}
-            </div>
-          )}
-        </div>
+          </div>
+        )}
+      </div>
 
         {/* Direction Dropdown */}
         <div className="dropdown" ref={directionRef} style={{ minWidth: "fit-content", width: "auto" }}>

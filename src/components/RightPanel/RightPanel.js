@@ -12,7 +12,7 @@ function toPascalCase(str) {
 }
 
 function RightPanel({ breakdownData }) {
-  const [panelWidth, setPanelWidth] = useState(400); // initial width
+  const [panelWidth, setPanelWidth] = useState(550); // initial width
   const [resizing, setResizing] = useState(false);
   const panelRef = useRef(null);
 
