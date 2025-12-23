@@ -12,14 +12,18 @@ export const useDataFetcher = (filters, dataType) => {
 
   const S3_URL = "https://tlviz.s3.ap-south-1.amazonaws.com/SeekRight/";
 
+  const token = localStorage.getItem("token");
+
   const buildQuery = useCallback(() => {
     const params = new URLSearchParams();
 
     if (filters.periodFrom) params.append("periodFrom", filters.periodFrom);
     if (filters.periodTo) params.append("periodTo", filters.periodTo);
     if (filters.asset) params.append("asset_ids", filters.asset);
-    if (filters.chainageFrom) params.append("minChainageValue", filters.chainageFrom);
-    if (filters.chainageTo) params.append("maxChainageValue", filters.chainageTo);
+    if (filters.chainageFrom)
+      params.append("minChainageValue", filters.chainageFrom);
+    if (filters.chainageTo)
+      params.append("maxChainageValue", filters.chainageTo);
     if (filters.row_id) params.append("row_id", filters.row_id);
     if (filters.site_ids) params.append("site_ids", filters.site_ids);
     if (filters.isShoulderMedian)
@@ -36,9 +40,14 @@ export const useDataFetcher = (filters, dataType) => {
         const summaryUrl = `${baseUrl}/summary${query ? "?" + query : ""}`;
         const detailsUrl = `${baseUrl}/details${query ? "?" + query : ""}`;
 
+        const headers = {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        };
+
         const [summaryRes, detailsRes] = await Promise.all([
-          fetch(summaryUrl),
-          fetch(detailsUrl),
+          fetch(summaryUrl, { headers }),
+          fetch(detailsUrl, { headers }),
         ]);
 
         const summaryData = await summaryRes.json();
@@ -105,8 +114,10 @@ export const useDataFetcher = (filters, dataType) => {
       }
     };
 
-    fetchData();
-  }, [buildQuery, dataType]);
+    if (token) {
+      fetchData();
+    }
+  }, [buildQuery, dataType, token]);
 
   return { breakdownData, mapPoints, loading };
 };

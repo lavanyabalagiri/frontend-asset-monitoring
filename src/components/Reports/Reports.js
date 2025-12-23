@@ -6,6 +6,7 @@ import * as XLSX from "xlsx";
 
 const API_URL = "https://nodeqa.seekright.com/anomaly/details";
 const S3_URL = "https://tlviz.s3.ap-south-1.amazonaws.com/SeekRight/";
+const token = localStorage.getItem("token");
 
 export default function ReportsModule() {
   const [rows, setRows] = useState([]);
@@ -52,7 +53,12 @@ export default function ReportsModule() {
           offset: page * PAGE_SIZE,
         });
 
-        const res = await fetch(`${API_URL}?${params.toString()}`);
+        const res = await fetch(`${API_URL}?${params.toString()}`, {
+          headers: {
+            Authorization: `Bearer ${token}`,
+            "Content-Type": "application/json",
+          },
+        });
         const json = await res.json();
 
         const raw = json?.responseData?.[0]?.records || [];

@@ -14,7 +14,7 @@ function LoginPage({ onLogin }) {
     setError("");
 
     try {
-      const response = await fetch("https://nodeqa.seekright.com/user/login", {
+      const response = await fetch("http://localhost:3001/user/login", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -31,6 +31,9 @@ function LoginPage({ onLogin }) {
 
       // ✅ If successful
       console.log("Login success:", data);
+      localStorage.setItem("token", data.token);
+      localStorage.setItem("db_name", data.user.db_name);
+      localStorage.setItem("user", JSON.stringify(data.user));
       onLogin(data.user); 
       navigate("/dashboard");
     } catch (err) {
