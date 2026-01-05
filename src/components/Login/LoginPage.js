@@ -4,7 +4,7 @@ import "./LoginPage.css";
 import logo from "../../Assets/seekrightlogo.jpg";
 
 function LoginPage({ onLogin }) {
-  const [username, setUsername] = useState(""); // changed from email to username (matches backend)
+  const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const navigate = useNavigate();
@@ -14,7 +14,7 @@ function LoginPage({ onLogin }) {
     setError("");
 
     try {
-      const response = await fetch("http://localhost:3001/user/login", {
+      const response = await fetch("https://nodeqa.seekright.com/user/login", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -29,7 +29,6 @@ function LoginPage({ onLogin }) {
         return;
       }
 
-      // ✅ If successful
       console.log("Login success:", data);
       localStorage.setItem("token", data.token);
       localStorage.setItem("db_name", data.user.db_name);

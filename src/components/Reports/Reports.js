@@ -6,7 +6,6 @@ import * as XLSX from "xlsx";
 
 const API_URL = "https://nodeqa.seekright.com/anomaly/details";
 const S3_URL = "https://tlviz.s3.ap-south-1.amazonaws.com/SeekRight/";
-const token = localStorage.getItem("token");
 
 export default function ReportsModule() {
   const [rows, setRows] = useState([]);
@@ -41,6 +40,16 @@ export default function ReportsModule() {
     ALL_COLUMNS.map((c) => c.key)
   );
 
+  // Helper to get token headers
+  const getAuthHeaders = () => {
+    const token = localStorage.getItem("token");
+    return {
+      Authorization: `Bearer ${token}`,
+      "Content-Type": "application/json",
+    };
+  };
+
+  // Fetch preview data
   useEffect(() => {
     if (!previewEnabled) return;
 
@@ -54,11 +63,11 @@ export default function ReportsModule() {
         });
 
         const res = await fetch(`${API_URL}?${params.toString()}`, {
-          headers: {
-            Authorization: `Bearer ${token}`,
-            "Content-Type": "application/json",
-          },
+          headers: getAuthHeaders(),
         });
+
+        if (!res.ok) throw new Error("Failed to fetch preview data");
+
         const json = await res.json();
 
         const raw = json?.responseData?.[0]?.records || [];
@@ -87,13 +96,22 @@ export default function ReportsModule() {
     fetchData();
   }, [page, previewEnabled]);
 
-
+  // Fetch full data for download (Excel / PDF)
   const fetchFullDataForDownload = async () => {
-    const res = await fetch(API_URL);
-    const json = await res.json();
-    return json?.responseData?.[0]?.records || [];
-  };
+    try {
+      const res = await fetch(API_URL, {
+        headers: getAuthHeaders(),
+      });
 
+      if (!res.ok) throw new Error("Failed to fetch full data for download");
+
+      const json = await res.json();
+      return json?.responseData?.[0]?.records || [];
+    } catch (err) {
+      console.error("Download fetch error:", err);
+      return [];
+    }
+  };
 
   const downloadExcel = async () => {
     setDownloading(true);
@@ -118,7 +136,6 @@ export default function ReportsModule() {
 
     setDownloading(false);
   };
-
 
   const downloadPDF = async () => {
     setDownloading(true);
@@ -169,17 +186,17 @@ export default function ReportsModule() {
   return (
     <div className="report-container">
       <div className="report-header">
-      <h2 className="report-title">Report Module</h2>
+        <h2 className="report-title">Report Module</h2>
 
-      <div className="download-buttons">
-        <button onClick={downloadExcel} disabled={downloading}>
-          {downloading ? "Preparing..." : "Download Excel"}
-        </button>
+        <div className="download-buttons">
+          <button onClick={downloadExcel} disabled={downloading}>
+            {downloading ? "Preparing..." : "Download Excel"}
+          </button>
 
-        <button onClick={downloadPDF} disabled={downloading}>
-          {downloading ? "Preparing..." : "Download PDF"}
-        </button>
-      </div>
+          <button onClick={downloadPDF} disabled={downloading}>
+            {downloading ? "Preparing..." : "Download PDF"}
+          </button>
+        </div>
       </div>
 
       <div className="preview-toggle">
@@ -260,7 +277,11 @@ export default function ReportsModule() {
               </div>
 
               <div className="pagination-controls">
-                <button disabled={page === 0} onClick={() => setPage(page - 1)} style={{ marginRight:'5px' }}>
+                <button
+                  disabled={page === 0}
+                  onClick={() => setPage(page - 1)}
+                  style={{ marginRight: "5px" }}
+                >
                   Prev
                 </button>
 
@@ -271,7 +292,7 @@ export default function ReportsModule() {
                 <button
                   disabled={(page + 1) * PAGE_SIZE >= totalRecords}
                   onClick={() => setPage(page + 1)}
-                  style={{ marginLeft:'5px' }}
+                  style={{ marginLeft: "5px" }}
                 >
                   Next
                 </button>

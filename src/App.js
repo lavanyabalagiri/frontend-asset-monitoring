@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from "react";
+import axios from "axios";
 import { BrowserRouter as Router, Routes, Route, Navigate, useNavigate } from "react-router-dom";
 import "./App.css";
 import Sidebar from './components/SideBar/SideBar';
@@ -9,7 +10,7 @@ import LoginPage from "./components/Login/LoginPage";
 import {useDataFetcher} from "./hooks/useDataFetcher";
 import Reports from "./components/Reports/Reports";
 
-function Dashboard({ user }) {
+function Dashboard({ user, onLogout }) {
   const [filters, setFilters] = useState({});
   const [activeMenu, setActiveMenu] = useState("tracking");
 
@@ -17,7 +18,9 @@ function Dashboard({ user }) {
 
   return (
     <div className="app-container">
-      <Sidebar activeMenu={activeMenu} onMenuClick={setActiveMenu} />
+      <Sidebar activeMenu={activeMenu}
+               onMenuClick={setActiveMenu} 
+               onLogout={onLogout} />
       <div className="main-content">
         <TopBar setFilters={setFilters} userId={user?.id} />
         <div className="map-section map-flex">
@@ -59,6 +62,32 @@ function App() {
     }
   }, []);
 
+const handleLogout = async () => {
+  const token = localStorage.getItem("token");
+
+  try {
+    if (token) {
+      await axios.post(
+        "https://nodeqa.seekright.com/user/logout",
+        { accessToken: token },
+        {
+          headers: {
+            "Content-Type": "application/json"
+          }
+        }
+      );
+    }
+  } catch (error) {
+    console.error("Logout API failed:", error);
+  } finally {
+    localStorage.removeItem("token");
+    localStorage.removeItem("user");
+    setIsAuthenticated(false);
+    setUser(null);
+  }
+};
+
+
   return (
     <Router>
       <Routes>
@@ -77,7 +106,7 @@ function App() {
           path="/dashboard"
           element={
             isAuthenticated ? (
-              <Dashboard user={user} />
+              <Dashboard user={user} onLogout={handleLogout} />
             ) : (
               <Navigate to="/login" replace />
             )
@@ -86,10 +115,7 @@ function App() {
         <Route
           path="*"
           element={
-            <Navigate
-              to={isAuthenticated ? "/dashboard" : "/login"}
-              replace
-            />
+            <Navigate to={isAuthenticated ? "/dashboard" : "/login"} replace />
           }
         />
       </Routes>
