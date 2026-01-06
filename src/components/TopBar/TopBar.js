@@ -21,24 +21,37 @@ function TopBar({ filters = {}, setFilters = () => {} }) {
   const siteDropdownRef = useRef(null);
   const searchRef = useRef(null);
 
-  useEffect(() => {
-    const fetchAssets = async () => {
-      try {
-        const res = await fetch("https://nodeqa.seekright.com/utils/asset_id");
-        const data = await res.json();
+useEffect(() => {
+  const fetchAssets = async () => {
+    try {
+      const token = localStorage.getItem("token");
 
-        if (data.status === 200 && Array.isArray(data.data)) {
-          const sortedAssets = data.data.sort((a, b) => a.asset_id - b.asset_id);
-          setAssetOptions(sortedAssets);
-        } else {
-          console.error("Unexpected API response:", data);
-        }
-      } catch (err) {
-        console.error("Error fetching assets:", err);
+      const res = await fetch("https://nodeqa.seekright.com/utils/asset_id", {
+        method: "GET",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+      });
+
+      const data = await res.json();
+
+      if (data.status === 200 && Array.isArray(data.data)) {
+        const sortedAssets = data.data.sort(
+          (a, b) => a.asset_id - b.asset_id
+        );
+        setAssetOptions(sortedAssets);
+      } else {
+        console.error("Unexpected API response:", data);
       }
-    };
-    fetchAssets();
-  }, []);
+    } catch (err) {
+      console.error("Error fetching assets:", err);
+    }
+  };
+
+  fetchAssets();
+}, []);
+
 
   const handleSelect = (id) => {
     setSelectedAssets((prev) =>
@@ -117,21 +130,31 @@ function TopBar({ filters = {}, setFilters = () => {} }) {
     setDirectionOpen(false);
   };
 
-  const fetchSites = async () => {
-    try {
-      const userId = localStorage.getItem("user_id") || 1;
-      const res = await fetch(`https://nodeqa.seekright.com/site/${userId}`);
-      const data = await res.json();
+const fetchSites = async () => {
+  try {
+    const userId = localStorage.getItem("user_id") || 1;
+    const token = localStorage.getItem("token");
 
-      if (Array.isArray(data.sites)) {
-        setSites(data.sites);
-      } else {
-        console.error("Unexpected site API response:", data);
-      }
-    } catch (err) {
-      console.error("Error fetching sites:", err);
+    const res = await fetch(`https://nodeqa.seekright.com/site/${userId}`, {
+      method: "GET",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
+      },
+    });
+
+    const data = await res.json();
+
+    if (Array.isArray(data.sites)) {
+      setSites(data.sites);
+    } else {
+      console.error("Unexpected site API response:", data);
     }
-  };
+  } catch (err) {
+    console.error("Error fetching sites:", err);
+  }
+};
+
 
   const handleSelectSite = (site) => {
     setSelectedSite(site);
