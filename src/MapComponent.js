@@ -3,8 +3,6 @@
 // import { ScatterplotLayer } from '@deck.gl/layers';
 // import Map from 'react-map-gl/mapbox';
 
-// const MAPBOX_TOKEN = "pk.eyJ1IjoicmF2aXRhYWRpMiIsImEiOiJjbTY4emdwZHcwNjVvMmpzZTE5MmY4cmZ6In0.foHg5a0_rCynxXDq0xJG-g";
-
 // const INITIAL_VIEW_STATE = {
 //   longitude: 0,
 //   latitude: 0,
